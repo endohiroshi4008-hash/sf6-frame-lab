@@ -536,3 +536,8 @@ body.noscroll { overflow: hidden; }
   .rbar .selbox.none { display: none; }
   .sbar .line > .btn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
 }
+
+/* Grid tracks must not grow past the panel: long summaries and condition rows wrap instead of scrolling sideways. */
+.fpanel > .body, .qb .gbody, .qb .cond, .fpanel .quickonly { grid-template-columns: minmax(0, 1fr); }
+.fpanel > .body > *, .qb .group, .qb .cond { min-width: 0; }
+.fpanel .quickonly .sect > input { width: 100%; }
