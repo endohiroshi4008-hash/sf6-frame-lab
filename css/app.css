@@ -526,3 +526,13 @@ body.noscroll { overflow: hidden; }
   .deskonly { display: none !important; }
   .sbar .line > .btn { flex: 1 1 auto; }
 }
+
+@media (max-width: 760px) {
+  /* Phones: keep everything above the results short — tags and the result bar scroll sideways in one line. */
+  .applied, .rbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .applied::-webkit-scrollbar, .rbar::-webkit-scrollbar { display: none; }
+  .applied > *, .rbar > * { flex: none; }
+  .rbar .selbox .note { display: none; }
+  .rbar .selbox.none { display: none; }
+  .sbar .line > .btn { flex: 1 1 0; min-width: 0; padding: 0 8px; }
+}

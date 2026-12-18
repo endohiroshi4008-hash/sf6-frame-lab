@@ -140,6 +140,7 @@ export function renderSearch(main, urlSt, nav) {
     selCount.textContent = String(k);
     cmpBtn.disabled = k < 1;
     selClear.hidden = k < 1;
+    selBox.classList.toggle('none', k < 1);
     selBox.querySelector('.note').hidden = k > 0;
   }
   onWhileMounted(results, 'selchange', refreshSel);
@@ -150,7 +151,7 @@ export function renderSearch(main, urlSt, nav) {
   const chBtn = el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'dialog' });
   const catBtn = el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'dialog' });
   const advBtn = el('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': 'fpanel' });
-  const exBtn = el('button', { type: 'button', class: 'btn quiet caret', 'aria-haspopup': 'menu' }, '検索例');
+  const exBtn = el('button', { type: 'button', class: 'btn quiet caret deskonly', 'aria-haspopup': 'menu' }, '検索例');
   const ranges = el('div', { class: 'row deskonly' },
     rangeBox('startup', '発生', false, state, applyQuick),
     rangeBox('guard', 'ガード硬直差', true, state, applyQuick));
@@ -172,7 +173,8 @@ export function renderSearch(main, urlSt, nav) {
   const panel = el('aside', { class: 'fpanel', id: 'fpanel', 'aria-label': '詳細条件' },
     el('header', {}, el('h2', {}, '詳細条件'), el('button', { type: 'button', class: 'close', 'aria-label': '詳細条件を閉じる', onclick: () => togglePanel(false) }, '×')),
     el('div', { class: 'body' },
-      el('div', { class: 'quickonly' }, el('div', { class: 'sect' }, el('label', { class: 'label' }, '技名・コマンド'), sheetQ), sheetChips, sheetRanges),
+      el('div', { class: 'quickonly' }, el('div', { class: 'sect' }, el('label', { class: 'label' }, '技名・コマンド'), sheetQ), sheetChips, sheetRanges,
+        el('div', { class: 'sect' }, el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'menu', onclick: (e) => openExamples(e.currentTarget) }, '検索例から選ぶ'))),
       el('div', { class: 'sect' }, el('span', { class: 'label' }, '現在の条件'), qsum),
       qbHost,
       el('p', { class: 'note' }, MISSING_NOTE)),
@@ -247,20 +249,24 @@ export function renderSearch(main, urlSt, nav) {
   }
   chBtn.addEventListener('click', () => pickChars(chBtn));
   catBtn.addEventListener('click', () => catPop(catBtn));
-  exBtn.addEventListener('click', () => openPop(exBtn, (close) => el('div', {},
+  function openExamples(anchor) {
+    openPop(anchor, (close) => el('div', {},
     el('div', { class: 'phead' }, el('span', { class: 'grow' }, '検索例'), el('button', { type: 'button', class: 'close', 'aria-label': '閉じる', onclick: () => close() }, '×')),
     el('p', { class: 'note' }, '選ぶと、いまの条件と並べ替えを置き換えます（表示列はそのままです）。'),
     el('div', { class: 'menu', role: 'menu' }, EXAMPLES.map((ex) => el('button', { type: 'button', role: 'menuitem', onclick: () => {
       close(false);
+      document.body.classList.remove('noscroll');
       nav.go('search', null, { ...urlState(st), q: { type: 'group', op: 'and', items: structuredClone(ex.q) }, sort: ex.sort });
     } }, ex.label, el('small', {}, describe({ type: 'group', op: 'and', items: ex.q }))))),
-  ), { label: '検索例' }));
+    ), { label: '検索例' });
+  }
+  exBtn.addEventListener('click', () => openExamples(exBtn));
 
   function drawBarButtons() {
     const ch = charsOf('ch'), cat = charsOf('cat');
-    clear(chBtn).append(ch.size ? (ch.size <= 2 ? [...ch].map(charName).join('・') : `キャラ ${ch.size}人`) : 'キャラ：全員');
+    clear(chBtn).append(...(ch.size ? [ch.size <= 2 ? [...ch].map(charName).join('・') : `キャラ ${ch.size}人`] : ['キャラ', el('span', { class: 'deskonly' }, '：全員')]));
     chBtn.classList.toggle('on', ch.size > 0);
-    clear(catBtn).append(cat.size ? (cat.size <= 2 ? [...cat].join('・') : `技分類 ${cat.size}`) : '技分類：すべて');
+    clear(catBtn).append(...(cat.size ? [cat.size <= 2 ? [...cat].join('・') : `技分類 ${cat.size}`] : ['技分類', el('span', { class: 'deskonly' }, '：すべて')]));
     catBtn.classList.toggle('on', cat.size > 0);
     const quick = readQuick(st.q);
     const extra = countConds(st.q) - ['text', 'ch', 'cat', 'startup', 'guard'].filter((k) => quick[k]).length - (quick.text ? 1 : 0);
