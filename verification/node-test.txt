@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: punish candidates: startup <= -advantage, boundary included
+ok 1 - punish candidates: startup <= -advantage, boundary included
+  ---
+  duration_ms: 1.603256
+  type: 'test'
+  ...
+# Subtest: string gap and interrupt timing
+ok 2 - string gap and interrupt timing
+  ---
+  duration_ms: 1.388367
+  type: 'test'
+  ...
+# Subtest: meaty advantage
+ok 3 - meaty advantage
+  ---
+  duration_ms: 0.188879
+  type: 'test'
+  ...
+# Subtest: okizeme timing
+ok 4 - okizeme timing
+  ---
+  duration_ms: 0.193612
+  type: 'test'
+  ...
+# Subtest: pickValue
+ok 5 - pickValue
+  ---
+  duration_ms: 0.145261
+  type: 'test'
+  ...
+# Subtest: URL state round trip, including Japanese text
+ok 6 - URL state round trip, including Japanese text
+  ---
+  duration_ms: 2.060841
+  type: 'test'
+  ...
+# Subtest: Kleene logic
+ok 7 - Kleene logic
+  ---
+  duration_ms: 0.863294
+  type: 'test'
+  ...
+# Subtest: numeric operators and boundaries
+ok 8 - numeric operators and boundaries
+  ---
+  duration_ms: 0.53363
+  type: 'test'
+  ...
+# Subtest: missing data never matches, not even under negation
+ok 9 - missing data never matches, not even under negation
+  ---
+  duration_ms: 5.22456
+  type: 'test'
+  ...
+# Subtest: annotated (※) values need the option
+ok 10 - annotated (※) values need the option
+  ---
+  duration_ms: 0.184095
+  type: 'test'
+  ...
+# Subtest: ranges and multiple values follow the chosen mode
+ok 11 - ranges and multiple values follow the chosen mode
+  ---
+  duration_ms: 0.182549
+  type: 'test'
+  ...
+# Subtest: value-state operator
+ok 12 - value-state operator
+  ---
+  duration_ms: 0.106739
+  type: 'test'
+  ...
+# Subtest: README reference count: guard -12..-9 plain integers = 166
+ok 13 - README reference count: guard -12..-9 plain integers = 166
+  ---
+  duration_ms: 8.692227
+  type: 'test'
+  ...
+# Subtest: every numeric query agrees with a re-count from the raw strings
+ok 14 - every numeric query agrees with a re-count from the raw strings
+  ---
+  duration_ms: 96.41793
+  type: 'test'
+  ...
+# Subtest: AND / OR / NOT on real data
+ok 15 - AND / OR / NOT on real data
+  ---
+  duration_ms: 19.200132
+  type: 'test'
+  ...
+# Subtest: text and set conditions
+ok 16 - text and set conditions
+  ---
+  duration_ms: 3.687474
+  type: 'test'
+  ...
+# Subtest: category exclusion and character filter
+ok 17 - category exclusion and character filter
+  ---
+  duration_ms: 6.301553
+  type: 'test'
+  ...
+# Subtest: sorting: numeric, negatives, missing last, multi-key
+ok 18 - sorting: numeric, negatives, missing last, multi-key
+  ---
+  duration_ms: 1.696729
+  type: 'test'
+  ...
+# Subtest: grouping keeps every row
+ok 19 - grouping keeps every row
+  ---
+  duration_ms: 0.90191
+  type: 'test'
+  ...
+# Subtest: known rows parse as the official text says
+ok 20 - known rows parse as the official text says
+  ---
+  duration_ms: 0.191534
+  type: 'test'
+  ...
+# Subtest: computed total = last active frame + recovery
+ok 21 - computed total = last active frame + recovery
+  ---
+  duration_ms: 1.588413
+  type: 'test'
+  ...
+# Subtest: newCond defaults
+ok 22 - newCond defaults
+  ---
+  duration_ms: 0.172514
+  type: 'test'
+  ...
+# Subtest: navigation has the five main pages plus data notes
+ok 23 - navigation has the five main pages plus data notes
+  ---
+  duration_ms: 4.252095
+  type: 'test'
+  ...
+# Subtest: search page starts with all moves and examples load conditions into the URL
+ok 24 - search page starts with all moves and examples load conditions into the URL
+  ---
+  duration_ms: 160.730415
+  type: 'test'
+  ...
+# Subtest: editing a condition value updates results
+ok 25 - editing a condition value updates results
+  ---
+  duration_ms: 179.129729
+  type: 'test'
+  ...
+# Subtest: adding a condition through the selector, NOT and OR groups
+ok 26 - adding a condition through the selector, NOT and OR groups
+  ---
+  duration_ms: 319.002581
+  type: 'test'
+  ...
+# Subtest: clearing all conditions restores every move
+ok 27 - clearing all conditions restores every move
+  ---
+  duration_ms: 117.283545
+  type: 'test'
+  ...
+# Subtest: URL state renders the same results and back/forward works
+ok 28 - URL state renders the same results and back/forward works
+  ---
+  duration_ms: 218.805292
+  type: 'test'
+  ...
+# Subtest: sort by clicking a header, then shift-click adds a second key
+ok 29 - sort by clicking a header, then shift-click adds a second key
+  ---
+  duration_ms: 76.353952
+  type: 'test'
+  ...
+# Subtest: grouping by character inserts group rows
+ok 30 - grouping by character inserts group rows
+  ---
+  duration_ms: 70.955243
+  type: 'test'
+  ...
+# Subtest: move detail dialog shows the official text and source link
+ok 31 - move detail dialog shows the official text and source link
+  ---
+  duration_ms: 31.633659
+  type: 'test'
+  ...
+# Subtest: character page: all moves, category filter, text filter, tifa unpublished
+ok 32 - character page: all moves, category filter, text filter, tifa unpublished
+  ---
+  duration_ms: 254.192089
+  type: 'test'
+  ...
+# Subtest: compare page highlights max and min and shows differences to a base move
+ok 33 - compare page highlights max and min and shows differences to a base move
+  ---
+  duration_ms: 88.103415
+  type: 'test'
+  ...
+# Subtest: punish page: every candidate starts up within the window
+ok 34 - punish page: every candidate starts up within the window
+  ---
+  duration_ms: 64.449403
+  type: 'test'
+  ...
+# Subtest: calculator: string gap with a manual advantage
+ok 35 - calculator: string gap with a manual advantage
+  ---
+  duration_ms: 62.655334
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2441.820546
