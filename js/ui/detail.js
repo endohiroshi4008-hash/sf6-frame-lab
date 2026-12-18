@@ -42,7 +42,7 @@ export function openDetail(id, nav, opts = {}) {
   const actions = el('div', { class: 'dactions' },
     selBtn,
     el('button', { type: 'button', class: 'btn sm', onclick: () => go('compare', null, { ids: [...new Set([...Selection.get(), m.id])] }) }, '比較を開く'),
-    el('button', { type: 'button', class: 'btn sm', title: 'この技をガードした側の確定反撃の候補を探します', onclick: () => go('punish', null, { opp: m.ch, mv: m.id, how: 'only' }) }, '相手の技として反撃を探す'),
+    el('button', { type: 'button', class: 'btn sm', title: 'この技をガードした側の確定反撃の候補を探します', onclick: () => go('punish', null, { opp: m.ch, mv: m.id, how: 'only' }) }, 'この技への確定反撃'),
     el('button', { type: 'button', class: 'btn sm', onclick: () => go('char', m.ch, null) }, `${charName(m.ch)}の表`),
     officialLink(m, '公式フレーム表'));
 

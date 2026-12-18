@@ -250,7 +250,7 @@ test('move detail: stats first, official text, source link, actions', async () =
   assert.match(dlg.querySelector('.stats').textContent, /発生/);
   assert.match(dlg.textContent, /公式表の原文/);
   assert.ok([...dlg.querySelectorAll('a')].some((a) => a.href.startsWith('https://www.streetfighter.com/6/ja-jp/character/')));
-  assert.ok(btn('相手の技として反撃を探す', dlg));
+  assert.ok(btn('この技への確定反撃', dlg));
   assert.ok(!/undefined|null|NaN/.test(dlg.textContent));
   dlg.close();
   await tick(20);

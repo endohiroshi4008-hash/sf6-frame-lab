@@ -74,6 +74,7 @@ export function renderCompare(main, urlSt, nav) {
   for (const x of [q, chSel, catSel]) x.addEventListener(x === q ? 'input' : 'change', drawAdd);
 
   // ---------- selected list ----------
+  const clearAllBtn = el('button', { type: 'button', class: 'btn sm quiet phoneonly', onclick: () => { st.ids = []; st.base = null; refresh(true); } }, 'すべて外す');
   const selBox = el('div', { class: 'selchips', 'aria-label': '比較中の技' });
   const fieldBox = el('div', { class: 'chips', role: 'group', 'aria-label': '比較する項目' });
   const out = el('div');
@@ -97,7 +98,8 @@ export function renderCompare(main, urlSt, nav) {
       const tags = [...selBox.childNodes];
       selBox.append(el('details', { class: 'more' }, el('summary', {}, `比較中の${st.ids.length}件を表示・外す`), el('div', { class: 'row' }, tags)));
     }
-    if (st.ids.length) selBox.append(el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.ids = []; st.base = null; refresh(true); } }, 'すべて外す'));
+    if (st.ids.length && !isPhone()) selBox.append(el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.ids = []; st.base = null; refresh(true); } }, 'すべて外す'));
+    clearAllBtn.classList.toggle('gone', !st.ids.length);
   }
   function drawFields() {
     clear(fieldBox);
@@ -200,7 +202,7 @@ export function renderCompare(main, urlSt, nav) {
   function refresh(push) { drawSel(); drawFields(); drawAdd(); drawCompare(); save(push); }
 
   main.append(
-    el('div', { class: 'pagehead' }, el('h1', {}, '技の比較'), countEl, el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー')),
+    el('div', { class: 'pagehead' }, el('h1', {}, '技の比較'), countEl, el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー'), clearAllBtn),
     el('details', { class: 'addbox', open: st.ids.length === 0 || (!isPhone() && st.ids.length <= 4) }, el('summary', {}, '＋ 技を探して追加'),
       el('section', { class: 'cmpadd', 'aria-label': '技を追加' },
         el('div', { class: 'row' }, q, chSel, catSel), resNote, bulk, res)),
