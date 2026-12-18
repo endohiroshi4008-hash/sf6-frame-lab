@@ -120,7 +120,7 @@ export function renderPunish(main, urlSt, nav) {
 
     out.append(el('div', { class: 'rbar' },
       el('div', { class: 'count', role: 'status' }, el('b', {}, String(list.length)), `件（${charName(st.me)}）`),
-      seg([['normal', `通常状態から出せる技（${normal.length}）`], ['all', `すべての候補（${all.length}）`]], st.use, (v) => { st.use = v; calc(true); }, '候補の範囲'),
+      seg([['normal', `${isPhone() ? '通常状態' : '通常状態から出せる技'}（${normal.length}）`], ['all', `${isPhone() ? 'すべて' : 'すべての候補'}（${all.length}）`]], st.use, (v) => { st.use = v; calc(true); }, '候補の範囲'),
       el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー')));
     if (st.use === 'normal' && hidden) {
       out.append(el('p', { class: 'note' }, `ジャンプ中・派生・パリィ中などでしか出せない技 ${hidden}件を除いています（${Object.entries(byUse).map(([k, v]) => `${USAGE_SHORT[k]} ${v}`).join('・')}）。出し方はコマンド表記から判定しており、判定できないものは「未判定」として残しています。`));
