@@ -42,7 +42,7 @@ export function renderCharacter(main, arg, urlSt, nav) {
   const st = normalize(urlSt, ch);
   if (!isPhone()) st.view = 'table';
 
-  const charBtn = el('button', { type: 'button', class: 'btn charbtn caret', 'aria-haspopup': 'dialog', 'aria-label': `キャラクター：${c.name}（変更）` }, c.name);
+  const charBtn = el('button', { type: 'button', class: 'btn charbtn caret deskonly', 'aria-haspopup': 'dialog', 'aria-label': `キャラクター：${c.name}（変更）` }, c.name);
   charBtn.addEventListener('click', () => charPicker(charBtn, { selected: ch, allowUnpublished: true, title: 'キャラクターを選ぶ',
     onPick: (id) => nav.go('char', id, { ...urlState(st), text: '' }) }));
   const meta = el('div', { class: 'charmeta' },
@@ -50,9 +50,10 @@ export function renderCharacter(main, arg, urlSt, nav) {
     el('span', {}, '技数 ', el('b', {}, String((App.byChar[ch] || []).length))),
     c.captured_at ? el('span', { class: 'deskonly' }, `取得 ${c.captured_at.slice(0, 10)}`) : null,
     el('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, '公式フレーム表'));
-  main.append(el('h1', { class: 'sr' }, `${c.name}のフレーム表`), el('div', { class: 'charhead' }, charBtn, meta));
+  main.append(el('h1', { class: 'sr' }, `${c.name}のフレーム表`), el('div', { class: 'charhead' }, charBtn, el('span', { class: 'charname phoneonly', 'aria-hidden': 'true' }, c.name), meta));
   // Phones: switch characters from the bottom of the screen (previous / pick / next).
-  const order = App.chars.map((x) => x.id);
+  const order = acquiredChars().map((x) => x.id);
+  if (!order.includes(ch)) order.push(ch);
   const at = order.indexOf(ch);
   const prevId = order[(at - 1 + order.length) % order.length], nextId = order[(at + 1) % order.length];
   const keep = () => ({ ...urlState(st), text: '' });
@@ -62,11 +63,12 @@ export function renderCharacter(main, arg, urlSt, nav) {
     el('button', { type: 'button', class: 'btn', 'aria-label': `前のキャラ（${App.charById[prevId].name}）`, onclick: () => nav.go('char', prevId, keep()) }, '‹ ', el('span', { class: 'nb' }, App.charById[prevId].name)),
     pickBtn,
     el('button', { type: 'button', class: 'btn', 'aria-label': `次のキャラ（${App.charById[nextId].name}）`, onclick: () => nav.go('char', nextId, keep()) }, el('span', { class: 'nb' }, App.charById[nextId].name), ' ›')),
-    el('div', { class: 'actspace phoneonly', 'aria-hidden': 'true' }));
+  );
+  const space = el('div', { class: 'actspace phoneonly', 'aria-hidden': 'true' });
 
   if (c.status !== 'acquired') {
     main.append(el('div', { class: 'empty' }, el('strong', {}, `${c.name}のフレームデータは公式に未公開です`),
-      el('p', {}, `データ取得日（${(c.checked_at || App.data.snapshot || '').slice(0, 10)}）の時点で、公式キャラクターページにフレームデータがありませんでした。`)));
+      el('p', {}, `データ取得日（${(c.checked_at || App.data.snapshot || '').slice(0, 10)}）の時点で、公式キャラクターページにフレームデータがありませんでした。`)), space);
     return;
   }
 
@@ -92,7 +94,7 @@ export function renderCharacter(main, arg, urlSt, nav) {
 
   const view = createResultView({ showChar: false, onOpen: (id) => openDetail(id, nav), onSort: (key, add) => { st.sort = cycleSort(st.sort, key, add); update(true); }, label: `${c.name}の技` });
   view.onResize = () => update(false);
-  const countEl = el('div', { class: 'count', role: 'status', 'aria-live': 'polite' });
+  const countEl = el('div', { class: 'count srphone', role: 'status', 'aria-live': 'polite' });
   const sortBtn = el('button', { type: 'button', class: 'btn sm deskonly', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update(true); }) });
   const colBtn = el('button', { type: 'button', class: 'btn sm deskonly', onclick: () => columnsDialog(st, query(), (x) => { Object.assign(st, x); update(true); }) });
   const grpSel = el('select', { 'aria-label': 'グループ化', class: 'deskonly' }, [['', 'グループなし'], ['cat', '技分類別']].map(([v, t]) => el('option', { value: v, selected: (st.grp || '') === v }, t)));
@@ -117,8 +119,11 @@ export function renderCharacter(main, arg, urlSt, nav) {
   const rbar = el('div', { class: 'rbar' }, countEl, el('span', { class: 'sep' }), sortBtn, colBtn, grpSel, crossBtn,
     el('button', { type: 'button', class: 'btn sm quiet deskonly', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー'), el('div', { class: 'selbox deskonly' }, cmpBtn), ptools.node);
   const infoHost = el('div', { class: 'row' });
-  main.append(el('div', { class: 'sbar' }, el('div', { class: 'line' }, tabs), el('div', { class: 'line' }, el('div', { class: 'qtext' }, tInput))),
+  const tWrap = el('div', { class: 'qtext' }, tInput);
+  if (isPhone()) { rbar.insertBefore(tWrap, ptools.node); tInput.placeholder = '技名・コマンドで絞り込み'; }
+  main.append(el('div', { class: 'sbar' }, el('div', { class: 'line' }, tabs), isPhone() ? null : el('div', { class: 'line' }, tWrap)),
     el('section', { class: 'results', 'aria-label': `${c.name}の技` }, rbar, infoHost, view.root));
+  main.append(space);
   const refreshSel = () => { const k = Selection.get().length; selCount.textContent = String(k); cmpBtn.disabled = k < 1; };
   onWhileMounted(rbar, 'selchange', refreshSel);
   refreshSel();
@@ -140,7 +145,7 @@ export function renderCharacter(main, arg, urlSt, nav) {
     const sw = (isPhone() ? 64 + 132 : 88 + 210) + 40 + (st.sort.length && !st.grp ? 44 : 0);
     const avail = (main.clientWidth || 1200) - sw - 2;
     const ec = effectiveColumns(st, null, st.sort, avail);
-    view.update({ rows, cols: ec.cols, sorts: st.sort, qcols: ec.q, rank: st.sort.length > 0 && !st.grp, mode,
+    view.update({ rows, cols: ec.cols, sorts: st.sort, qcols: ec.q, rank: st.sort.length > 0 && !st.grp, mode, lcount: [found.length, all.length, '技'],
       stats: ['startup', 'guard', 'hit', 'damage'],
       empty: el('div', { class: 'empty' }, el('strong', {}, '該当する技はありません'), el('p', {}, '技分類や文字の条件を見直してください。')) });
     clear(countEl).append(el('b', {}, String(found.length)), ` / ${all.length}技`);

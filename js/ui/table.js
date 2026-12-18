@@ -218,11 +218,11 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
     st._lks = ks;
     const head = el('div', { class: 'lhead' + (selecting ? ' selecting' : '') },
       selecting ? el('span', { class: 'lsel' }, el('span', { class: 'sr' }, '選択'), '✓') : null,
-      el('span', { class: 'lname' }, showChar ? 'キャラ・技名' : '技名'),
+      el('span', { class: 'lname' }, st.lcount ? [el('b', {}, st.lcount[0].toLocaleString()), st.lcount[2] || '件', el('small', {}, ` / ${st.lcount[1].toLocaleString()}`)] : (showChar ? 'キャラ・技名' : '技名')),
       ks.map((k) => {
         const si = st.sorts.findIndex((x) => x.field === k);
         const s = si >= 0 ? st.sorts[si] : null;
-        const b = el('button', { type: 'button', class: 'lk' + (st.qcols.includes(k) ? ' q' : '') + (s ? ' sorted' : ''), dataset: { k },
+        const b = el('button', { type: 'button', class: 'lk' + (st.qcols.includes(k) ? ' q' : '') + (s ? ' sorted' : '') + (headLabel(k).length > 3 ? ' small' : ''), dataset: { k },
           'aria-label': `${FIELD[k].label}で並べ替え${s ? `（現在${s.dir === 'desc' ? '大きい順' : '小さい順'}）` : ''}` },
           headLabel(k), s ? el('span', { class: 'arrow', 'aria-hidden': 'true' }, s.dir === 'desc' ? '▼' : '▲') : null);
         b.addEventListener('click', () => onSort && onSort(k, false));

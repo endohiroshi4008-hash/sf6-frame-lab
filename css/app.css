@@ -711,3 +711,15 @@ body.noscroll { overflow: hidden; }
 .dstep .pos { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; }
 @media (max-width: 760px) { .dstep .btn { min-height: 48px; } .dstep { padding-left: 12px; padding-right: 12px; } }
 dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
+.charname { display: none; }
+.lhead .lk.small { font-size: 11px; letter-spacing: -.02em; }
+.lhead .lname b { font-size: 15px; color: var(--text); margin-right: 1px; }
+.lhead .lname small { font-weight: 400; }
+@media (max-width: 760px) {
+  .srphone { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rbar > .qtext { flex: 1 1 auto; min-width: 0; }
+  .rbar > .qtext input { width: 100%; }
+  .charname { display: inline; font-size: 20px; font-weight: 800; }
+  .charhead { flex-wrap: nowrap; align-items: baseline; }
+  .charmeta { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
+}

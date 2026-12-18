@@ -118,7 +118,7 @@ export function renderSearch(main, urlSt, nav) {
   });
   view.onResize = () => update({});
 
-  const countEl = el('div', { class: 'count', role: 'status', 'aria-live': 'polite' });
+  const countEl = el('div', { class: 'count srphone', role: 'status', 'aria-live': 'polite' });
   const sortBtn = el('button', { type: 'button', class: 'btn sm deskonly', 'aria-haspopup': 'dialog', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update({ push: true }); }) });
   const colBtn = el('button', { type: 'button', class: 'btn sm deskonly', 'aria-haspopup': 'dialog', onclick: () => columnsDialog(st, st.q, (c) => { Object.assign(st, c); update({ push: true }); }) });
   const grpSel = el('select', { 'aria-label': 'グループ化', class: 'sm deskonly' },
@@ -155,6 +155,7 @@ export function renderSearch(main, urlSt, nav) {
   // ---------- quick bar ----------
   const qInput = el('input', { type: 'search', value: quick0.text ? quick0.text.items[0].a : '', placeholder: '技名・コマンドで検索', 'aria-label': '技名・コマンドで検索', enterkeyhint: 'search' });
   const qWrap = el('div', { class: 'qtext' }, qInput);
+  if (isPhone()) rbar.insertBefore(qWrap, ptools.node);
   const chBtn = el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'dialog' });
   const catBtn = el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'dialog' });
   const advBtn = el('button', { type: 'button', class: 'btn', 'aria-expanded': 'false', 'aria-controls': 'fpanel' });
@@ -164,7 +165,7 @@ export function renderSearch(main, urlSt, nav) {
     rangeBox('guard', 'ガード硬直差', true, state, applyQuick));
   const applied = el('div', { class: 'applied', 'aria-label': '適用中の条件' });
   const sbar = el('div', { class: 'sbar', role: 'search' },
-    el('div', { class: 'line' }, qWrap, el('div', { class: 'qbtns' }, chBtn, catBtn, advBtn), ranges, exBtn),
+    el('div', { class: 'line' }, isPhone() ? null : qWrap, el('div', { class: 'qbtns' }, chBtn, catBtn, advBtn), ranges, exBtn),
     applied);
 
   // ---------- detailed panel (side panel on PC, full-screen sheet on tablets / phones) ----------
@@ -363,7 +364,7 @@ export function renderSearch(main, urlSt, nav) {
     const empty = el('div', { class: 'empty' }, el('strong', {}, '条件に一致する技はありません'),
       el('p', {}, '条件を減らすか、範囲を広げてください。空欄・D・ー・文字表記・未取得の値は数値の条件に一致しません。'),
       countConds(st.q) ? el('button', { type: 'button', class: 'btn', onclick: clearAll }, '条件をすべて解除') : null);
-    view.update({ rows, cols: ec.cols, sorts: st.sort, qcols: ec.q, rank: st.sort.length > 0 && !st.grp, mode, empty,
+    view.update({ rows, cols: ec.cols, sorts: st.sort, qcols: ec.q, rank: st.sort.length > 0 && !st.grp, mode, empty, lcount: [found.length, App.moves.length],
       stats: [...new Set(['startup', 'guard', 'hit', 'damage', ...extras])] });
     lastCount = found.length;
     clear(countEl).append(el('b', {}, found.length.toLocaleString()), ` / ${App.moves.length.toLocaleString()}件`);
