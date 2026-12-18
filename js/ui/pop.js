@@ -74,7 +74,7 @@ export function openDialog({ title, cls = '', body, footer, onClose, sheet = tru
 }
 
 // Character picker. multi: a Set of ids is edited in place; single: onPick(id).
-export function charPicker(anchor, { multi = false, selected, onChange, onPick, title = 'キャラクターを選ぶ', allowUnpublished = false }) {
+export function charPicker(anchor, { multi = false, selected, onChange, onPick, onClose, title = 'キャラクターを選ぶ', allowUnpublished = false }) {
   return openPop(anchor, (close) => {
     const q = el('input', { type: 'search', class: 'search', placeholder: '名前で絞り込み（ひらがな可）', 'aria-label': 'キャラクター名で絞り込み' });
     const list = el('div', { class: 'charlist', role: 'group', 'aria-label': 'キャラクター' });
@@ -125,7 +125,7 @@ export function charPicker(anchor, { multi = false, selected, onChange, onPick, 
           el('button', { type: 'button', class: 'btn sm primary', onclick: () => close() }, '決定'))));
     }
     return body;
-  }, { label: title });
+  }, { label: title, onClose });
 }
 
 // Move picker dialog: choose a character, filter by name / command, pick one move.

@@ -504,3 +504,23 @@ main:focus { outline: none; }
   #nav a .badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; line-height: 16px; font-size: 10px; }
   .top .datalink { font-size: 12px; }
 }
+.popbg { position: fixed; inset: 0; z-index: 59; background: rgba(5, 8, 12, .45); }
+.phoneonly { display: none !important; }
+body.noscroll { overflow: hidden; }
+.grid td .v.t { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13px; line-height: 1.3; }
+.grid td.c-cmd .cmd { display: flex; max-height: 36px; overflow: hidden; }
+.tag.base { border-color: var(--accent); font-weight: 700; }
+.result .verdict.good { color: var(--pos); }
+.result .verdict.bad { color: var(--neg); }
+.result h3 { font-size: 14px; margin: 8px 0 4px; }
+.fld .row { gap: 6px; }
+.unit { color: var(--muted); font-size: 13px; }
+.cmplist td { height: 48px; }
+.pagehead .count { font-size: 14px; color: var(--muted); }
+.pagehead .count b { font-size: 18px; color: var(--text); }
+.results { min-width: 0; }
+@media (max-width: 760px) {
+  .phoneonly { display: inline-flex !important; }
+  .deskonly { display: none !important; }
+  .sbar .line > .btn { flex: 1 1 auto; }
+}
