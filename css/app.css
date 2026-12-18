@@ -729,3 +729,11 @@ dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
   .fpanel .rng > .lab { flex: none; min-width: 5.5em; }
 }
 .phoneonly.gone, .gone { display: none !important; }
+.mlist.v2.tall li { height: 64px; }
+.mlist.v2 .lv.stack { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+.mlist.v2 .lv .sub { display: flex; gap: 2px; font-weight: 600; line-height: 1; }
+.mlist.v2 .lv .sub small { font-size: 10px; }
+.mlist.v2 .lv .mm2.max { color: var(--max); }
+.mlist.v2 .lv .mm2.min { color: var(--min); }
+.mlist.v2 .lv .diff { color: var(--muted); }
+.basesel { display: grid; gap: 4px; margin: 8px 0; }

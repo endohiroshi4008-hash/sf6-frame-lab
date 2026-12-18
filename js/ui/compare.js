@@ -144,7 +144,7 @@ export function renderCompare(main, urlSt, nav) {
     }
     const baseM = App.byId[st.base] || null;
     const fields = st.fields;
-    if (moves.length <= 4 && !(isPhone() && moves.length > 2)) {
+    if (moves.length <= 4 && !(isPhone() && moves.length > 3)) {
       // Side by side: one column per move.
       const head = el('tr', {}, el('th', { scope: 'col' }, el('span', { class: 'sr' }, '項目')),
         moves.map((m) => el('th', { scope: 'col', class: m === baseM ? 'basecol' : '' },
@@ -174,18 +174,36 @@ export function renderCompare(main, urlSt, nav) {
       const removeBtn = (m, text) => el('button', { type: 'button', class: 'btn sm quiet', 'aria-label': `${charName(m.ch)} ${m.name}を外す`, onclick: () => { st.ids = st.ids.filter((x) => x !== m.id); if (st.base === m.id) st.base = st.ids[0] || null; refresh(true); } }, text);
       const baseBtn = (m) => m === baseM ? null : el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.base = m.id; refresh(true); } }, '基準にする');
       if (isPhone()) {
-        // Phones: one card per move with every chosen item, sorted with a select instead of narrow column headers.
-        const cur = st.sort[0];
-        const sortSel = el('select', { 'aria-label': '並べ替える項目', onchange: () => { st.sort = sortSel.value ? [{ field: sortSel.value, dir: cur && cur.field === sortSel.value ? cur.dir : 'asc' }] : []; refresh(true); } },
-          el('option', { value: '' }, '並べ替えなし（追加順）'), fields.filter((k) => NUMERIC.has(k)).map((k) => el('option', { value: k, selected: cur && cur.field === k }, FIELD[k].label)));
-        const dirBtn = cur ? el('button', { type: 'button', class: 'btn sm', 'aria-label': cur.dir === 'desc' ? '大きい順（押すと小さい順）' : '小さい順（押すと大きい順）',
-          onclick: () => { st.sort = [{ field: cur.field, dir: cur.dir === 'desc' ? 'asc' : 'desc' }]; refresh(true); } }, cur.dir === 'desc' ? '大きい順 ▼' : '小さい順 ▲') : null;
-        out.append(el('div', { class: 'row cmpsort' }, sortSel, dirBtn),
-          el('ul', { class: 'cmpcards', 'aria-label': '比較中の技' }, sorted.map((m) => el('li', { class: m === baseM ? 'base' : '' },
-            el('div', { class: 'hd' }, el('span', { class: 'ch' }, charName(m.ch), m === baseM ? '（基準）' : ''),
-              el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name)),
-            el('dl', { class: 'kv' }, fields.map((k) => el('div', { class: WIDE.has(k) ? 'w' : 'n' }, el('dt', {}, headLabel(k)), el('dd', {}, valueCell(k, m, statsOf[k], baseM))))),
-            el('div', { class: 'cmpbtns' }, baseBtn(m), removeBtn(m, '外す'))))));
+        // Phones: the same aligned-column list as the other pages. One tap on a column head sorts by it;
+        // the columns are the first chosen numeric items (change them under 「比較する項目を選ぶ」).
+        const ks = fields.filter((k) => NUMERIC.has(k)).slice(0, (window.innerWidth || 390) >= 390 ? 4 : 3);
+        const head = el('div', { class: 'lhead' }, el('span', { class: 'lname' }, el('b', {}, String(moves.length)), '件'),
+          ks.map((k) => {
+            const si = st.sort.findIndex((x) => x.field === k);
+            const cur = si >= 0 ? st.sort[si] : null;
+            return el('button', { type: 'button', class: 'lk' + (cur ? ' sorted' : '') + (headLabel(k).length > 3 ? ' small' : ''),
+              'aria-label': `${FIELD[k].label}で並べ替え${cur ? `（現在${cur.dir === 'desc' ? '大きい順' : '小さい順'}）` : ''}`,
+              onclick: () => { st.sort = cur && cur.dir === 'asc' ? [{ field: k, dir: 'desc' }] : cur ? [] : [{ field: k, dir: 'asc' }]; refresh(true); } },
+              headLabel(k), cur ? el('span', { class: 'arrow', 'aria-hidden': 'true' }, cur.dir === 'desc' ? '▼' : '▲') : null);
+          }));
+        const cell = (k, m) => {
+          const v = single(k, m), sk = statsOf[k];
+          const extra = [];
+          if (sk && v !== null && v === sk.max) extra.push(el('small', { class: 'mm2 max' }, '最大'));
+          if (sk && v !== null && v === sk.min) extra.push(el('small', { class: 'mm2 min' }, '最小'));
+          if (baseM && m !== baseM && v !== null) { const b = single(k, baseM); if (b !== null) extra.push(el('small', { class: 'diff' }, `${v - b > 0 ? '+' : ''}${v - b}`)); }
+          return el('span', { class: 'lv stack' }, renderCell(k, m), extra.length ? el('span', { class: 'sub' }, extra) : null);
+        };
+        const ul = el('ul', { class: 'mlist v2 tall', 'aria-label': '比較中の技' }, sorted.map((m) => el('li', { class: m === baseM ? 'selrow' : '' },
+          el('button', { type: 'button', class: 'main', 'aria-label': `${charName(m.ch)} ${m.name}（詳細を開く）`, onclick: () => openDetail(m.id, nav) },
+            el('span', { class: 'lname' }, el('span', { class: 'ch' }, charName(m.ch), m === baseM ? '・基準' : ''), el('span', { class: 'nm' }, m.name)),
+            ks.map((k) => cell(k, m))))));
+        for (const x of [head, ul]) x.style.setProperty('--n', String(ks.length));
+        const baseSel = el('select', { 'aria-label': '差を出す基準の技', onchange: () => { st.base = baseSel.value || null; refresh(true); } },
+          el('option', { value: '' }, '基準なし'), moves.map((m) => el('option', { value: m.id, selected: m === baseM }, `${charName(m.ch)} ${m.name}`)));
+        out.append(el('label', { class: 'fld basesel' }, el('span', { class: 'label' }, '差を出す基準の技'), baseSel),
+          el('div', { class: 'rview' }, head, ul),
+          el('p', { class: 'note' }, '行をタップすると詳細が開き、そこで比較から外せます。表示する項目は「比較する項目を選ぶ」で変えられます（先頭の数値項目から表示）。'));
       } else {
         const table = el('table', { class: 'grid cmplist' },
           el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '技'), fields.map(th), el('th', { scope: 'col' }, el('span', { class: 'sr' }, '操作')))),
