@@ -547,6 +547,7 @@ body.noscroll { overflow: hidden; }
   .cattabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
   .cattabs::-webkit-scrollbar { display: none; }
   .cattabs .chip { flex: none; }
+  .sbar .line > .cattabs { flex: 1 1 100%; min-width: 0; }
 }
 /* Phones held sideways: little height, so the top bar scrolls away with the page. */
 @media (max-height: 500px) and (orientation: landscape) {
