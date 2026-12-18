@@ -92,6 +92,11 @@ export function renderCompare(main, urlSt, nav) {
           refresh(true);
         } }, '×')));
     }
+    if (st.ids.length > 4 && !isPhone()) {
+      // Many moves: the list of names folds away so the comparison itself comes first.
+      const tags = [...selBox.childNodes];
+      selBox.append(el('details', { class: 'more' }, el('summary', {}, `比較中の${st.ids.length}件を表示・外す`), el('div', { class: 'row' }, tags)));
+    }
     if (st.ids.length) selBox.append(el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.ids = []; st.base = null; refresh(true); } }, 'すべて外す'));
   }
   function drawFields() {
@@ -186,7 +191,7 @@ export function renderCompare(main, urlSt, nav) {
             el('td', {}, el('div', { class: 'note' }, charName(m.ch), m === baseM ? '（基準）' : ''), el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name)),
             fields.map((k) => el('td', { class: NUMERIC.has(k) ? 'r' : '' }, valueCell(k, m, statsOf[k], baseM))),
             el('td', {}, el('div', { class: 'cmpbtns' }, m === baseM ? null : el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.base = m.id; refresh(true); } }, '基準'), removeBtn(m, '外す')))))));
-        out.append(el('p', { class: 'note' }, `${moves.length}件あるため、1行に1技の一覧で表示しています。見出しを押すと並べ替えます。`), el('div', { class: 'tw' }, table));
+        out.append(el('p', { class: 'note' }, `${moves.length}件あるため、1行に1技の一覧で表示しています。見出しを押すと並べ替えます。`), el('div', { class: 'tw scroll cmpwrap' }, table));
       }
     }
     out.append(el('p', { class: 'note' }, '「最大」「最小」は比較中の技の中での値の大小で、性能の良し悪しではありません。（ ）内は基準の技との差です。※付き・範囲・空欄・D などは比べていません。'));
@@ -196,7 +201,7 @@ export function renderCompare(main, urlSt, nav) {
 
   main.append(
     el('div', { class: 'pagehead' }, el('h1', {}, '技の比較'), countEl, el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー')),
-    el('details', { class: 'addbox', open: !isPhone() || st.ids.length === 0 }, el('summary', {}, '＋ 技を探して追加'),
+    el('details', { class: 'addbox', open: st.ids.length === 0 || (!isPhone() && st.ids.length <= 4) }, el('summary', {}, '＋ 技を探して追加'),
       el('section', { class: 'cmpadd', 'aria-label': '技を追加' },
         el('div', { class: 'row' }, q, chSel, catSel), resNote, bulk, res)),
     el('section', { 'aria-label': '比較中の技' }, selBox),
