@@ -267,7 +267,8 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
       if (!lastRootW) { lastRootW = wNow; return; }
       if (Math.abs(wNow - lastRootW) < 8) return;
       lastRootW = wNow;
-      if (st.rows && st.rows.length) build();
+      // Rebuild on the next frame so the observer never sees a change it caused within the same frame.
+      if (st.rows && st.rows.length) requestAnimationFrame(() => { if (!gone() && root.isConnected) build(); });
     });
     ro.observe(root);
   }

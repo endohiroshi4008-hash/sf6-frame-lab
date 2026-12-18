@@ -624,3 +624,7 @@ body.noscroll { overflow: hidden; }
 .calcgrid > * { min-width: 0; }
 .mvgrid > span > :first-child { min-width: 0; overflow-wrap: anywhere; white-space: normal; text-align: left; justify-content: flex-start; height: auto; padding-top: 4px; padding-bottom: 4px; flex: 1 1 auto; }
 .searchpage > * { min-width: 0; }
+.qb .adv summary { display: block; list-style: none; padding: 4px 0; line-height: 1.5; }
+.qb .adv summary::-webkit-details-marker { display: none; }
+.qb .adv summary::before { content: '▸ '; }
+.qb .adv[open] > summary::before { content: '▾ '; }
