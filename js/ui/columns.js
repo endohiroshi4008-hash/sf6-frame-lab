@@ -17,8 +17,8 @@ export const PRESET_KEYS = Object.keys(PRESETS);
 
 export const WIDTH = {
   startup: 58, active: 84, act_first: 70, act_last: 70, act_dur: 70, act_count: 74, recovery: 62, landing: 72, total: 70,
-  hit: 70, guard: 70, cancel: 96, damage: 86, combo_scaling: 170, sc_starter: 78, sc_combo: 92, sc_instant: 78, sc_multiply: 78,
-  dgh: 70, dlg: 82, dlp: 88, sa: 70, attr: 64, inv_type: 160, inv_first: 76, inv_last: 76, notes: 300, cat: 96, tag: 60, cmd: 180,
+  hit: 70, guard: 70, cancel: 80, damage: 80, combo_scaling: 170, sc_starter: 78, sc_combo: 92, sc_instant: 78, sc_multiply: 78,
+  dgh: 70, dlg: 82, dlp: 88, sa: 70, attr: 64, inv_type: 160, inv_first: 76, inv_last: 76, notes: 300, cat: 96, tag: 60, cmd: 160,
 };
 export const NUMERIC = new Set(FIELDS.filter((f) => f.type === 'num').map((f) => f.key));
 

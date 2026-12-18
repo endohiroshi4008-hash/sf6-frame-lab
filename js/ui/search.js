@@ -145,7 +145,7 @@ export function renderSearch(main, urlSt, nav) {
   onWhileMounted(results, 'selchange', refreshSel);
 
   // ---------- quick bar ----------
-  const qInput = el('input', { type: 'search', value: quick0.text ? quick0.text.items[0].a : '', placeholder: '技名・コマンドで検索（例：波動拳、しゃがみ中K）', 'aria-label': '技名・コマンドで検索', enterkeyhint: 'search' });
+  const qInput = el('input', { type: 'search', value: quick0.text ? quick0.text.items[0].a : '', placeholder: '技名・コマンドで検索', 'aria-label': '技名・コマンドで検索', enterkeyhint: 'search' });
   const qWrap = el('div', { class: 'qtext' }, qInput);
   const chBtn = el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'dialog' });
   const catBtn = el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'dialog' });
