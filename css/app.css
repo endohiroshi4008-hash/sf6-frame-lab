@@ -139,7 +139,7 @@ main { padding: 16px 20px 40px; min-height: calc(100vh - var(--top-h) - 60px); }
 .v.t { white-space: normal; }
 
 /* ---------- search bar ---------- */
-.sbar { display: grid; gap: 10px; margin-bottom: 4px; }
+.sbar { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-bottom: 4px; }
 .sbar .line { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .qtext { position: relative; flex: 1 1 300px; max-width: 520px; }
 .qtext input { width: 100%; min-height: 40px; padding-left: 34px; font-size: 15px; }
@@ -554,3 +554,4 @@ body.noscroll { overflow: hidden; }
   .top, .rbar { position: static; }
   .grid thead th { top: 0; }
 }
+.facts, .cmpadd, .addres, .step, .calcin, .calcin .fld, .result, .prose, .qb .adv .advbody, .mplist { grid-template-columns: minmax(0, 1fr); }
