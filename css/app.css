@@ -621,3 +621,5 @@ body.noscroll { overflow: hidden; }
   .cmpcols thead th { min-width: 0; }
   .cmpcols th, .cmpcols td { padding-left: 8px; padding-right: 8px; }
 }
+.calcgrid > * { min-width: 0; }
+.mvgrid > span > :first-child { min-width: 0; overflow-wrap: anywhere; }
