@@ -72,7 +72,15 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
     const flex = !scrollMode ? (st.cols.includes('notes') ? 'notes' : 'name') : null;
     const widths = { sel: sw.sel, rank: sw.rank, ch: sw.ch, name: sw.name };
     for (const k of st.cols) widths[k] = WIDTH[k] || 70;
-    if (flex) widths[flex] = Math.max(widths[flex], avail - (fixed + dataW) + widths[flex] - 2);
+    if (flex) {
+      // Spare width goes first to the character and move names (so they don't wrap), then to the flexible column.
+      let spare = avail - (fixed + dataW) - 2;
+      if (flex === 'notes' && spare > 0) {
+        if (sw.ch) { const g = Math.min(spare, 116 - widths.ch); if (g > 0) { widths.ch += g; spare -= g; } }
+        const g = Math.min(spare, 320 - widths.name); if (g > 0) { widths.name += g; spare -= g; }
+      }
+      widths[flex] = Math.max(widths[flex], widths[flex] + spare);
+    }
     const lead = [];
     if (sw.sel) lead.push('sel');
     if (sw.rank) lead.push('rank');
