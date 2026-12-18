@@ -176,7 +176,8 @@ export function renderCompare(main, urlSt, nav) {
       if (isPhone()) {
         // Phones: the same aligned-column list as the other pages. One tap on a column head sorts by it;
         // the columns are the first chosen numeric items (change them under 「比較する項目を選ぶ」).
-        const ks = fields.filter((k) => NUMERIC.has(k)).slice(0, (window.innerWidth || 390) >= 390 ? 4 : 3);
+        const num = fields.filter((k) => NUMERIC.has(k));
+        const ks = [...['startup', 'guard', 'hit', 'damage'].filter((k) => num.includes(k)), ...num].filter((k, i, a) => a.indexOf(k) === i).slice(0, (window.innerWidth || 390) >= 390 ? 4 : 3);
         const head = el('div', { class: 'lhead' }, el('span', { class: 'lname' }, el('b', {}, String(moves.length)), '件'),
           ks.map((k) => {
             const si = st.sort.findIndex((x) => x.field === k);
@@ -203,7 +204,7 @@ export function renderCompare(main, urlSt, nav) {
           el('option', { value: '' }, '基準なし'), moves.map((m) => el('option', { value: m.id, selected: m === baseM }, `${charName(m.ch)} ${m.name}`)));
         out.append(el('label', { class: 'fld basesel' }, el('span', { class: 'label' }, '差を出す基準の技'), baseSel),
           el('div', { class: 'rview' }, head, ul),
-          el('p', { class: 'note' }, '行をタップすると詳細が開き、そこで比較から外せます。表示する項目は「比較する項目を選ぶ」で変えられます（先頭の数値項目から表示）。'));
+          el('p', { class: 'note' }, '行をタップすると詳細が開き、そこで比較から外せます。表示する項目は「比較する項目を選ぶ」で変えられます（発生・ガード・ヒット・ダメージを優先して表示）。'));
       } else {
         const table = el('table', { class: 'grid cmplist' },
           el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '技'), fields.map(th), el('th', { scope: 'col' }, el('span', { class: 'sr' }, '操作')))),

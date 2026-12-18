@@ -743,3 +743,4 @@ dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
   .cmpcols .cmpbtns { display: flex; flex-wrap: wrap; gap: 0 2px; }
   .cmpcols .cmpbtns .btn { padding: 0 6px; }
 }
+.basesel select { width: 100%; max-width: 100%; min-width: 0; }
