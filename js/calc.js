@@ -101,3 +101,31 @@ export function pickValue(val, how = 'only') {
   }
   return null;
 }
+
+// How a move can be started, judged only from the official command notation (no guessing beyond it).
+// normal: from a neutral state / cond: needs health, gauge or stock / state: only during parry, guard, wake-up or a cancel /
+// air: during a jump / chain: during or after another move / unknown: the command is not written in the data.
+export const USAGE = {
+  normal: '通常状態から出せる',
+  cond: '体力・ストック等の条件付き',
+  state: '特定の状態から（パリィ中・ガード中・起き上がり等）',
+  air: 'ジャンプ中のみ',
+  chain: '他の技からの派生・途中のみ',
+  unknown: '未判定（コマンド表記なし）',
+};
+export const USAGE_SHORT = { normal: '通常', cond: '条件付き', state: '状態限定', air: '空中', chain: '派生', unknown: '未判定' };
+
+export function commandString(m) {
+  return m.cmd.tok.length ? m.cmd.tok.map((t) => t[1]).join('') : (m.cmd.text || '');
+}
+
+export function usageClass(m) {
+  const s = commandString(m);
+  if (!s.trim()) return 'unknown';
+  const special = /ジャンプ中に|ドライブパリィ中に|ガード中 or ドライブパリィ成立中に|必殺技キャンセル可能な攻撃ヒット中に|暗転中に/;
+  if (/自動派生|中に|後に|攻撃前に/.test(s) && !special.test(s)) return 'chain';
+  if (/ジャンプ|頂点付近/.test(s)) return 'air';
+  if (/ドライブパリィ|ガード中|起き上がり時|必殺技キャンセル可能|暗転中|入力なし/.test(s)) return 'state';
+  if (/体力|酔いLv|ストック/.test(s)) return 'cond';
+  return 'normal';
+}

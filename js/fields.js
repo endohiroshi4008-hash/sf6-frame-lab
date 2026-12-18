@@ -52,6 +52,10 @@ function invField(which) {
   };
 }
 
+export function cmdString(m) {
+  return m.cmd.tok.length ? m.cmd.tok.map((t) => t[1]).join('') : (m.cmd.text || '');
+}
+
 export function nameTags(m) {
   const t = [];
   const mm = /^(SA[123]|CA)\b/.exec(m.name);
@@ -66,7 +70,8 @@ export const FIELDS = [
   { key: 'ch', label: 'キャラクター', short: 'キャラ', type: 'set', src: 'official', get: (m) => [m.ch] },
   { key: 'cat', label: '技分類', short: '分類', type: 'set', src: 'official', get: (m) => [m.cat] },
   { key: 'name', label: '技名', short: '技名', type: 'text', src: 'official', get: (m) => m.name },
-  { key: 'cmd', label: 'コマンド', short: 'コマンド', type: 'text', src: 'official', get: (m) => m.cmd.text },
+  // Full command notation: directions, buttons and the written conditions such as （ジャンプ中に）.
+  { key: 'cmd', label: 'コマンド', short: 'コマンド', type: 'text', src: 'official', get: (m) => cmdString(m) },
   { key: 'tag', label: '技名の区分表記（SA1～3・CA・OD）', short: '区分', type: 'set', src: 'derived', get: nameTags,
     options: ['SA1', 'SA2', 'SA3', 'CA', 'OD'] },
   { key: 'startup', label: '発生', short: '発生', type: 'num', src: 'official', raw: 'startup', get: (m) => m.f.startup },
@@ -121,7 +126,7 @@ export const FIELDS = [
   { key: 'inv_last', label: '無敵・アーマー終了F（備考から抽出）', short: '無敵終了', type: 'num', src: 'derived', get: invField('last') },
   { key: 'notes', label: '備考', short: '備考', type: 'text', src: 'official', raw: 'notes', get: (m) => m.raw.notes },
   { key: 'any', label: 'すべての公式表記（全文）', short: '全文', type: 'text', src: 'official',
-    get: (m) => [m.name, m.cmd.text, ...Object.values(m.raw), ...(m.tips.active || [])].join('\n') },
+    get: (m) => [m.name, cmdString(m), ...Object.values(m.raw), ...(m.tips.active || [])].join('\n') },
 ];
 
 export const FIELD = Object.fromEntries(FIELDS.map((f) => [f.key, f]));

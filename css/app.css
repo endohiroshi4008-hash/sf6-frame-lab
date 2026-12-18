@@ -490,3 +490,17 @@ table.kv small { color: var(--faint); font-weight: 400; display: block; }
   .mlist .l2 { gap: 4px 9px; }
   .rng > .lab { font-size: 12px; }
 }
+
+/* ---------- additions ---------- */
+.skip { position: absolute; left: -9999px; top: 0; z-index: 100; padding: 8px 12px; background: var(--panel); }
+.skip:focus { left: 8px; top: 8px; }
+main:focus { outline: none; }
+#nav a .sh { display: none; }
+#nav a .badge { min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent); color: var(--accent-text); font-size: 11px; line-height: 18px; font-weight: 700; text-align: center; }
+@media (max-width: 760px) {
+  #nav a .lg { display: none; }
+  #nav a .sh { display: inline; }
+  #nav a { position: relative; }
+  #nav a .badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 16px; line-height: 16px; font-size: 10px; }
+  .top .datalink { font-size: 12px; }
+}

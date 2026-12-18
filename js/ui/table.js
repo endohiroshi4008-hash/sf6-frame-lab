@@ -1,118 +1,269 @@
-// Result table with virtual scrolling, sticky header, sticky move column, multi-key sort and grouping.
+// Result view: a virtualised table (desktop / tablet, or the "表で見る" mode on phones)
+// and a virtualised one-move-per-row list (phones).
+// - Page mode: the table is as wide as the page; the window scrolls and the header sticks under the toolbar.
+// - Scroll mode: when the columns are wider than the page (e.g. 全項目) only the table scrolls, in both directions.
 import { FIELD } from '../fields.js';
-import { el, clear, renderCell, charName, Selection } from './common.js';
+import { el, clear, renderCell, charName, Selection, headLabel, isPhone } from './common.js';
+import { WIDTH, NUMERIC } from './columns.js';
 
-const ROW_H = 30;
-const WIDTH = {
-  cmd: 150, active: 84, recovery: 76, combo_scaling: 150, notes: 340, attr: 72, cancel: 64, cat: 92, tag: 56,
-  inv_type: 150, total: 58, ch: 90,
-};
-const DEFAULT_W = 60;
+const GROUP_H = { table: 34, list: 36 };
+const ROW_H = { table: 44, list: 68 };
 
-export function createTable({ onSort, onOpen, selectable = true, rank = true, height = null }) {
-  const wrap = el('div', { class: 'tw', tabindex: '0' });
-  if (height) wrap.style.height = height;
-  const table = el('table', { class: 'grid' });
-  const colgroup = el('colgroup');
-  const thead = el('thead');
-  const tbody = el('tbody');
-  table.append(colgroup, thead, tbody);
-  wrap.append(table);
-  let state = { columns: [], rows: [], sorts: [] };
-  let lastRange = [-1, -1];
-  let rowH = ROW_H; // corrected from the real row height after the first render
-
-  function headerCell(key) {
-    const f = FIELD[key];
-    const si = state.sorts.findIndex((s) => s.field === key);
-    const arrow = si >= 0 ? (state.sorts[si].dir === 'desc' ? '▼' : '▲') + (state.sorts.length > 1 ? si + 1 : '') : '';
-    const th = el('th', { scope: 'col', title: `${f.label}（クリックで並べ替え、Shift+クリックで並べ替え条件を追加）`, class: si >= 0 ? 'sorted' : '' },
-      el('span', {}, f.short), arrow ? el('span', { class: 'arrow' }, arrow) : null);
-    th.addEventListener('click', (e) => onSort && onSort(key, e.shiftKey));
-    return th;
-  }
-
-  function renderHead() {
-    clear(colgroup); clear(thead);
-    colgroup.append(el('col', { style: { width: (selectable ? 262 : 234) + 'px' } }));
-    for (const k of state.columns) colgroup.append(el('col', { style: { width: (WIDTH[k] || DEFAULT_W) + 'px' } }));
-    const tr = el('tr');
-    const nameSorted = state.sorts.findIndex((s) => s.field === 'name' || s.field === 'ch');
-    const first = el('th', { class: 'stick' + (nameSorted >= 0 ? ' sorted' : ''), scope: 'col' },
-      el('button', { type: 'button', class: 'linkbtn', onclick: (e) => onSort && onSort('ch', e.shiftKey), title: 'キャラ順で並べ替え' }, 'キャラ'),
-      ' / ',
-      el('button', { type: 'button', class: 'linkbtn', onclick: (e) => onSort && onSort('name', e.shiftKey), title: '技名で並べ替え' }, '技名'));
-    tr.append(first);
-    for (const k of state.columns) tr.append(headerCell(k));
-    thead.append(tr);
-  }
-
-  function rowEl(item, idx) {
-    if (item.g !== undefined) {
-      return el('tr', { class: 'grp' }, el('td', { class: 'stick', colspan: String(state.columns.length + 1) }, `${item.g}（${item.count}件）`));
-    }
-    const m = item;
-    const sel = Selection.has(m.id);
-    const first = el('td', { class: 'stick' }, el('div', { class: 'stickin' },
-      selectable ? el('input', { type: 'checkbox', checked: sel, 'aria-label': '比較に追加', dataset: { id: m.id } }) : null,
-      rank ? el('span', { class: 'rank' }, String(m._rank)) : null,
-      el('span', { class: 'chtag' }, charName(m.ch)),
-      el('button', { type: 'button', class: 'mvbtn', dataset: { open: m.id }, title: m.name }, m.name)));
-    const tr = el('tr', { class: sel ? 'selrow' : '' }, first);
-    for (const k of state.columns) tr.append(el('td', { class: 'c-' + k }, renderCell(k, m)));
-    return tr;
-  }
-
-  function renderBody(force = false) {
-    const total = state.rows.length;
-    const vh = wrap.clientHeight || 600;
-    const start = Math.max(0, Math.floor(wrap.scrollTop / rowH) - 15);
-    const end = Math.min(total, start + Math.ceil(vh / rowH) + 30);
-    if (!force && start === lastRange[0] && end === lastRange[1]) return;
-    lastRange = [start, end];
-    clear(tbody);
-    const colspan = String(state.columns.length + 1);
-    if (start > 0) tbody.append(el('tr', { class: 'spacer', style: { height: start * rowH + 'px' } }, el('td', { colspan })));
-    for (let i = start; i < end; i++) tbody.append(rowEl(state.rows[i], i));
-    if (end < total) tbody.append(el('tr', { class: 'spacer', style: { height: (total - end) * rowH + 'px' } }, el('td', { colspan })));
-    if (total === 0) tbody.append(el('tr', {}, el('td', { colspan, class: 'empty' }, '該当する技はありません')));
-    // Keep the spacer arithmetic exact: use the height the browser really gave a row.
-    const sample = tbody.querySelector('tr:not(.spacer):not(.grp)');
-    const h = sample ? sample.getBoundingClientRect().height : 0;
-    if (h > 0 && Math.abs(h - rowH) > 0.5) { rowH = h; lastRange = [-1, -1]; renderBody(true); }
-  }
-
-  wrap.addEventListener('scroll', () => renderBody());
-  window.addEventListener('resize', () => renderBody(true));
-  tbody.addEventListener('click', (e) => {
-    const cb = e.target.closest('input[type=checkbox][data-id]');
-    if (cb) { Selection.toggle(cb.dataset.id); cb.closest('tr').classList.toggle('selrow', cb.checked); return; }
-    const b = e.target.closest('[data-open]');
-    if (b && onOpen) onOpen(b.dataset.open);
-  });
-
-  return {
-    root: wrap,
-    update(next, { resetScroll = false } = {}) {
-      const headChanged = next.columns !== state.columns || next.sorts !== state.sorts;
-      state = { ...state, ...next };
-      let r = 0;
-      for (const it of state.rows) if (it.g === undefined) it._rank = ++r;
-      if (headChanged) renderHead();
-      if (resetScroll) wrap.scrollTop = 0;
-      renderBody(true);
-    },
-    refresh() { renderBody(true); },
-  };
-}
-
-// Flatten groups into table rows.
 export function toRows(groups) {
-  if (groups.length === 1 && groups[0].key === null) return groups[0].moves.map((m) => Object.create(m));
+  if (groups.length === 1 && groups[0].key === null) return groups[0].moves;
   const out = [];
   for (const g of groups) {
     out.push({ g: g.label, count: g.moves.length });
-    for (const m of g.moves) out.push(Object.create(m));
+    out.push(...g.moves);
   }
   return out;
+}
+
+export function createResultView({ onOpen, onSort, selectable = true, label = '検索結果' }) {
+  const root = el('div', { class: 'rview' });
+  let st = { rows: [], cols: [], sorts: [], qcols: [], rank: false, mode: 'table', empty: null, stats: [] };
+  let offs = [0]; // offs[i] = top of item i
+  let rowH = { ...ROW_H };
+  let range = [-1, -1];
+  let scrollMode = false;
+  let tw, table, colgroup, thead, tbody, list, hint;
+
+  const isGroup = (it) => it.g !== undefined;
+
+  function computeOffsets() {
+    offs = new Array(st.rows.length + 1);
+    offs[0] = 0;
+    const gh = GROUP_H[st.mode], rh = rowH[st.mode];
+    for (let i = 0; i < st.rows.length; i++) offs[i + 1] = offs[i] + (isGroup(st.rows[i]) ? gh : rh);
+  }
+  function indexAt(y) {
+    let lo = 0, hi = st.rows.length;
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (offs[mid + 1] <= y) lo = mid + 1; else hi = mid; }
+    return lo;
+  }
+
+  // ---------- layout ----------
+  function stickyWidths() {
+    const phone = isPhone();
+    return { sel: selectable ? 40 : 0, rank: st.rank ? 44 : 0, ch: phone ? 64 : 88, name: phone ? 132 : 210 };
+  }
+
+  function build() {
+    clear(root);
+    range = [-1, -1];
+    if (!st.rows.length) {
+      root.append(st.empty || el('div', { class: 'empty' }, el('strong', {}, '該当する技はありません')));
+      return;
+    }
+    if (st.mode === 'list') return buildList();
+    const sw = stickyWidths();
+    const avail = root.clientWidth || (document.documentElement.clientWidth - 40) || 1200;
+    const fixed = sw.sel + sw.rank + sw.ch + sw.name;
+    const dataW = st.cols.reduce((s, k) => s + (WIDTH[k] || 70), 0);
+    scrollMode = fixed + dataW > avail + 1;
+    tw = el('div', { class: 'tw' + (scrollMode ? ' scroll' : ''), role: 'region', 'aria-label': label, tabindex: scrollMode ? '0' : null });
+    table = el('table', { class: 'grid', 'aria-rowcount': String(st.rows.length + 1) });
+    colgroup = el('colgroup');
+    thead = el('thead');
+    tbody = el('tbody');
+    table.append(colgroup, thead, tbody);
+    tw.append(table);
+    // Column widths. In page mode the notes column (or the name column) takes the remaining width.
+    const flex = !scrollMode ? (st.cols.includes('notes') ? 'notes' : 'name') : null;
+    const widths = { sel: sw.sel, rank: sw.rank, ch: sw.ch, name: sw.name };
+    for (const k of st.cols) widths[k] = WIDTH[k] || 70;
+    if (flex) widths[flex] = Math.max(widths[flex], avail - (fixed + dataW) + widths[flex] - 2);
+    const lead = [];
+    if (sw.sel) lead.push('sel');
+    if (sw.rank) lead.push('rank');
+    lead.push('ch', 'name');
+    for (const k of [...lead, ...st.cols]) colgroup.append(el('col', { style: { width: widths[k] + 'px' } }));
+    if (scrollMode) table.style.width = [...lead, ...st.cols].reduce((s, k) => s + widths[k], 0) + 'px';
+    // Sticky left offsets
+    let left = 0;
+    const lefts = {};
+    for (const k of lead) { lefts[k] = left; left += widths[k]; }
+    st._lead = lead; st._lefts = lefts;
+    // Header
+    const tr = el('tr');
+    for (const k of lead) {
+      const th = el('th', { class: `sk c-${k}${k === 'name' ? ' edge' : ''}`, style: { left: lefts[k] + 'px' }, scope: 'col' });
+      if (k === 'sel') th.append(el('span', { class: 'sr' }, '比較に追加'), el('span', { 'aria-hidden': 'true' }, '✓'));
+      else if (k === 'rank') th.append(el('span', { title: '並べ替えた順位' }, '順位'));
+      else th.append(headButton(k));
+      tr.append(th);
+    }
+    for (const k of st.cols) {
+      const th = el('th', { scope: 'col', class: (NUMERIC.has(k) ? 'r' : '') + (st.qcols.includes(k) ? ' qcol' : '') }, headButton(k));
+      tr.append(th);
+    }
+    thead.append(tr);
+    for (const th of thead.querySelectorAll('th')) {
+      const k = th.querySelector('[data-k]')?.dataset.k;
+      const si = st.sorts.findIndex((s) => s.field === k);
+      if (si >= 0) { th.classList.add('sorted'); th.setAttribute('aria-sort', st.sorts[si].dir === 'desc' ? 'descending' : 'ascending'); }
+    }
+    hint = el('div', { class: 'scrollhint', hidden: !scrollMode }, `横にスクロールできます（${st.cols.length + 2}列）。キャラ名・技名は固定されています。`);
+    root.append(hint, tw);
+    if (scrollMode) {
+      const top = tw.getBoundingClientRect().top + window.scrollY;
+      const vh = window.innerHeight || 800;
+      const navH = isPhone() ? 58 : 0;
+      tw.style.height = Math.max(360, Math.min(vh - 48 - navH - 64, offs[offs.length - 1] + 44)) + 'px';
+      void top;
+      tw.addEventListener('scroll', () => renderBody(), { passive: true });
+    }
+    renderBody(true);
+  }
+
+  function headButton(k) {
+    const si = st.sorts.findIndex((s) => s.field === k);
+    const s = si >= 0 ? st.sorts[si] : null;
+    const arrow = s ? (s.dir === 'desc' ? '▼' : '▲') + (st.sorts.length > 1 ? String(si + 1) : '') : '';
+    const unit = ['startup', 'hit', 'guard', 'total', 'act_first', 'act_last', 'landing', 'inv_first', 'inv_last'].includes(k) ? 'F' : '';
+    const b = el('button', { type: 'button', class: 'hb', dataset: { k },
+      title: `${FIELD[k].label}${s ? (s.dir === 'desc' ? '（大きい順）' : '（小さい順）') : ''}。クリックで並べ替え／Shift+クリックで並べ替え条件を追加`,
+      'aria-label': `${FIELD[k].label}で並べ替え${s ? `（現在${s.dir === 'desc' ? '大きい順' : '小さい順'}${st.sorts.length > 1 ? `、優先${si + 1}` : ''}）` : ''}` },
+      headLabel(k), unit ? el('span', { class: 'u' }, unit) : null, arrow ? el('span', { class: 'arrow', 'aria-hidden': 'true' }, arrow) : null);
+    b.addEventListener('click', (e) => onSort && onSort(k, e.shiftKey));
+    return b;
+  }
+
+  function rowEl(i) {
+    const it = st.rows[i];
+    const span = String(st._lead.length + st.cols.length);
+    if (isGroup(it)) {
+      return el('tr', { class: 'grp' }, el('td', { colspan: span }, el('span', { class: 'sk', style: { left: '8px' } }, `${it.g}（${it.count}件）`)));
+    }
+    const m = it;
+    const sel = selectable && Selection.has(m.id);
+    const tr = el('tr', { class: sel ? 'selrow' : '', 'aria-rowindex': String(i + 2) });
+    for (const k of st._lead) {
+      const td = el('td', { class: `sk c-${k}${k === 'name' ? ' edge' : ''}`, style: { left: st._lefts[k] + 'px' } });
+      if (k === 'sel') td.append(el('label', { title: '比較に追加' }, el('input', { type: 'checkbox', checked: sel, dataset: { id: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}を比較に追加` })));
+      else if (k === 'rank') td.append(String(st._ranks.get(m)));
+      else if (k === 'ch') td.append(charName(m.ch));
+      else td.append(el('button', { type: 'button', class: 'mv', dataset: { open: m.id }, title: `${m.name}（詳細を開く）` }, m.name));
+      tr.append(td);
+    }
+    for (const k of st.cols) {
+      tr.append(el('td', { class: `c-${k}${NUMERIC.has(k) ? ' r' : ''}${st.qcols.includes(k) ? ' qcol' : ''}` }, renderCell(k, m)));
+    }
+    return tr;
+  }
+
+  function visibleRange() {
+    const n = st.rows.length;
+    let y0, vh;
+    if (scrollMode && st.mode === 'table') {
+      y0 = tw.scrollTop - 44; vh = tw.clientHeight || 600;
+    } else {
+      const host = st.mode === 'table' ? tbody : list;
+      const top = host.getBoundingClientRect().top;
+      y0 = -top; vh = window.innerHeight || 800;
+    }
+    const pad = 12;
+    const s = Math.max(0, indexAt(Math.max(0, y0)) - pad);
+    const e = Math.min(n, indexAt(Math.max(0, y0 + vh)) + pad + 1);
+    return [s, e];
+  }
+
+  function renderBody(force = false) {
+    if (!root.isConnected && !force) return;
+    if (st.mode === 'list') return renderList(force);
+    const [s, e] = visibleRange();
+    if (!force && s === range[0] && e === range[1]) return;
+    range = [s, e];
+    clear(tbody);
+    const span = String(st._lead.length + st.cols.length);
+    if (s > 0) tbody.append(el('tr', { class: 'spacer', 'aria-hidden': 'true' }, el('td', { colspan: span, style: { height: offs[s] + 'px' } })));
+    for (let i = s; i < e; i++) tbody.append(rowEl(i));
+    const rest = offs[st.rows.length] - offs[e];
+    if (rest > 0) tbody.append(el('tr', { class: 'spacer', 'aria-hidden': 'true' }, el('td', { colspan: span, style: { height: rest + 'px' } })));
+    // Use the row height the browser really gave so the spacer arithmetic stays exact.
+    const sample = tbody.querySelector('tr:not(.spacer):not(.grp)');
+    const h = sample ? sample.getBoundingClientRect().height : 0;
+    if (h > 0 && Math.abs(h - rowH.table) > 0.5) { rowH.table = h; computeOffsets(); range = [-1, -1]; renderBody(true); }
+  }
+
+  // ---------- phone list ----------
+  function buildList() {
+    list = el('ul', { class: 'mlist', 'aria-label': label });
+    root.append(list);
+    renderList(true);
+  }
+
+  function listItem(i) {
+    const it = st.rows[i];
+    if (isGroup(it)) return el('li', { class: 'grp' }, `${it.g}（${it.count}件）`);
+    const m = it;
+    const sel = selectable && Selection.has(m.id);
+    const stats = el('span', { class: 'l2' });
+    for (const k of st.stats) {
+      stats.append(el('span', { class: 'st' + (st.qcols.includes(k) ? ' q' : '') }, el('i', {}, headLabel(k)), renderCell(k, m)));
+    }
+    return el('li', { class: sel ? 'selrow' : '' },
+      el('button', { type: 'button', class: 'main', dataset: { open: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}（詳細を開く）` },
+        el('span', { class: 'l1' }, st.rank ? el('span', { class: 'rk' }, `${st._ranks.get(m)}.`) : null, el('span', { class: 'ch' }, charName(m.ch)), el('span', { class: 'nm' }, m.name)),
+        stats),
+      selectable ? el('label', { class: 'sel', title: '比較に追加' }, el('input', { type: 'checkbox', checked: sel, dataset: { id: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}を比較に追加` })) : el('span'));
+  }
+
+  function renderList(force) {
+    const [s, e] = visibleRange();
+    if (!force && s === range[0] && e === range[1]) return;
+    range = [s, e];
+    clear(list);
+    if (s > 0) list.append(el('li', { class: 'spacer', 'aria-hidden': 'true', style: { height: offs[s] + 'px' } }));
+    for (let i = s; i < e; i++) list.append(listItem(i));
+    const rest = offs[st.rows.length] - offs[e];
+    if (rest > 0) list.append(el('li', { class: 'spacer', 'aria-hidden': 'true', style: { height: rest + 'px' } }));
+  }
+
+  // ---------- events ----------
+  root.addEventListener('click', (e) => {
+    const cb = e.target.closest('input[type=checkbox][data-id]');
+    if (cb) {
+      Selection.toggle(cb.dataset.id);
+      cb.closest('tr, li').classList.toggle('selrow', cb.checked);
+      return;
+    }
+    const b = e.target.closest('[data-open]');
+    if (b && onOpen) onOpen(b.dataset.open);
+  });
+  // Listeners remove themselves once the view has left the page.
+  const gone = () => {
+    if (root.isConnected) { root.dataset.seen = '1'; return false; }
+    if (!root.dataset.seen) return false;
+    window.removeEventListener('scroll', onScroll);
+    window.removeEventListener('resize', onResize);
+    return true;
+  };
+  const onScroll = () => { if (gone()) return; if (!scrollMode || st.mode === 'list') renderBody(); };
+  let lastW = window.innerWidth;
+  const onResize = () => {
+    if (gone() || !root.isConnected) return;
+    if (Math.abs(window.innerWidth - lastW) < 2) { renderBody(true); return; }
+    lastW = window.innerWidth;
+    if (api.onResize) api.onResize(); else build();
+  };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onResize);
+
+  const api = {
+    root,
+    get scrollMode() { return scrollMode; },
+    update(next) {
+      st = { ...st, ...next };
+      st._ranks = new Map();
+      let r = 0;
+      for (const it of st.rows) if (!isGroup(it)) st._ranks.set(it, ++r);
+      rowH = { ...ROW_H };
+      computeOffsets();
+      build();
+    },
+    refresh() { range = [-1, -1]; renderBody(true); },
+    onResize: null,
+  };
+  return api;
 }
