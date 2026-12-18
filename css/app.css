@@ -598,8 +598,8 @@ body.noscroll { overflow: hidden; }
   .seg > button, .seg > [role=tab] { flex: 1 1 auto; min-width: 0; padding: 0 6px; white-space: nowrap; font-size: 14px; }
 }
 /* calc: move lists as an even grid */
-.mvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 2px 12px; margin: 4px 0 8px; }
-.mvgrid > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 36px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.mvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 2px 12px; margin: 4px 0 8px; }
+.mvgrid > span { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .mvgrid .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 /* detail panel on phones: fill the screen exactly (100vw can include a scrollbar) and keep the actions to one row */
 @media (max-width: 760px) {
@@ -622,4 +622,4 @@ body.noscroll { overflow: hidden; }
   .cmpcols th, .cmpcols td { padding-left: 8px; padding-right: 8px; }
 }
 .calcgrid > * { min-width: 0; }
-.mvgrid > span > :first-child { min-width: 0; overflow-wrap: anywhere; }
+.mvgrid > span > :first-child { min-width: 0; overflow-wrap: anywhere; white-space: normal; text-align: left; justify-content: flex-start; height: auto; padding-top: 4px; padding-bottom: 4px; flex: 1 1 auto; }
