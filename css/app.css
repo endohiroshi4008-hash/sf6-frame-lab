@@ -610,3 +610,9 @@ body.noscroll { overflow: hidden; }
   .dactions a { display: inline-flex; align-items: center; min-height: 44px; }
   .dlg > header, .dlg > .body { padding-left: 12px; padding-right: 12px; }
 }
+/* compare side by side: equal data columns, baseline column marked once at the top and tinted */
+.cmpcols table { table-layout: fixed; }
+.cmpcols thead th:first-child, .cmpcols tbody th { width: 112px; }
+.cmpcols .basecol { box-shadow: none; background: var(--accent-bg); }
+.cmpcols thead th.basecol { box-shadow: inset 0 3px 0 var(--accent); }
+.cmpcols td { overflow-wrap: anywhere; }
