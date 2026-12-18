@@ -580,3 +580,7 @@ body.noscroll { overflow: hidden; }
 .cmpwrap { max-height: calc(100vh - var(--top-h) - 24px); }
 .cmplist th:first-child, .cmplist td:first-child { position: sticky; left: 0; z-index: 2; background: var(--panel); min-width: 180px; max-width: 240px; box-shadow: inset -1px 0 0 var(--line); }
 .cmplist thead th:first-child { z-index: 6; background: var(--panel2); }
+@media (min-width: 761px) and (max-width: 900px) {
+  .top { gap: 8px; padding: 0 10px; }
+  #nav a { padding: 0 8px; }
+}
