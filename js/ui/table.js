@@ -3,7 +3,7 @@
 // - Page mode: the table is as wide as the page; the window scrolls and the header sticks under the toolbar.
 // - Scroll mode: when the columns are wider than the page (e.g. 全項目) only the table scrolls, in both directions.
 import { FIELD } from '../fields.js';
-import { el, clear, renderCell, charName, Selection, headLabel, isPhone } from './common.js';
+import { el, clear, renderCell, charName, Selection, headLabel, isPhone, App } from './common.js';
 import { WIDTH, NUMERIC } from './columns.js';
 
 const GROUP_H = { table: 34, list: 36 };
@@ -258,6 +258,8 @@ export function createResultView({ onOpen, onSort, selectable = true, label = '�
       st._ranks = new Map();
       let r = 0;
       for (const it of st.rows) if (!isGroup(it)) st._ranks.set(it, ++r);
+      // Display order of the moves, for tests and the console (read-only).
+      App.shown = [...st._ranks.keys()].map((m) => m.id);
       rowH = { ...ROW_H };
       computeOffsets();
       build();

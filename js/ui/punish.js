@@ -113,6 +113,7 @@ export function renderPunish(main, urlSt, nav) {
     const all = r.list.map((x) => ({ ...x, use: usageClass(x.move) }));
     const normal = all.filter((x) => NORMAL_USE.has(x.use));
     const list = st.use === 'all' ? all : normal;
+    App.shown = list.map((x) => x.move.id);
     const hidden = all.length - normal.length;
     const byUse = {};
     for (const x of all) if (!NORMAL_USE.has(x.use)) byUse[x.use] = (byUse[x.use] || 0) + 1;
@@ -139,7 +140,7 @@ export function renderPunish(main, urlSt, nav) {
       out.append(el('div', { class: 'tw' }, el('table', { class: 'grid' },
         el('colgroup', {}, ['26%', '9%', '9%', '12%', '12%', '16%', '16%'].map((w) => el('col', { style: { width: w } }))),
         el('thead', {}, el('tr', {}, ['技名', '発生', '余裕F', 'ダメージ', 'キャンセル', '出し方', '分類'].map((t, i) => el('th', { scope: 'col', class: i >= 1 && i <= 3 ? 'r' : '' }, t)))),
-        el('tbody', {}, list.map((x) => el('tr', {},
+        el('tbody', {}, list.map((x) => el('tr', { dataset: { id: x.move.id } },
           el('td', {}, el('button', { type: 'button', class: 'mv', onclick: () => openDetail(x.move.id, nav) }, x.move.name)),
           el('td', { class: 'r' }, renderCell('startup', x.move)),
           el('td', { class: 'r' }, el('span', { class: 'v' }, `${x.spare}`)),
