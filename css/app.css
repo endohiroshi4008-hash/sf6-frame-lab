@@ -623,3 +623,4 @@ body.noscroll { overflow: hidden; }
 }
 .calcgrid > * { min-width: 0; }
 .mvgrid > span > :first-child { min-width: 0; overflow-wrap: anywhere; white-space: normal; text-align: left; justify-content: flex-start; height: auto; padding-top: 4px; padding-bottom: 4px; flex: 1 1 auto; }
+.searchpage > * { min-width: 0; }

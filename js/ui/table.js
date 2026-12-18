@@ -258,6 +258,19 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
   };
   window.addEventListener('scroll', onScroll, { passive: true });
   window.addEventListener('resize', onResize);
+  // The table's own width can change without a window resize (e.g. the detailed-condition panel opens beside it).
+  let lastRootW = 0;
+  if (typeof ResizeObserver !== 'undefined') {
+    const ro = new ResizeObserver(() => {
+      if (gone() || !root.isConnected) { ro.disconnect(); return; }
+      const wNow = root.clientWidth;
+      if (!lastRootW) { lastRootW = wNow; return; }
+      if (Math.abs(wNow - lastRootW) < 8) return;
+      lastRootW = wNow;
+      if (st.rows && st.rows.length) build();
+    });
+    ro.observe(root);
+  }
 
   const api = {
     root,
