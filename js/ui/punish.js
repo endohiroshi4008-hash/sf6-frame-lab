@@ -63,7 +63,7 @@ export function renderPunish(main, urlSt, nav) {
     clear(stepB);
     const meBtn = el('button', { type: 'button', class: 'btn caret charbtn', 'aria-haspopup': 'dialog', 'aria-label': `自分のキャラ：${charName(st.me)}（変更）` }, charName(st.me));
     meBtn.addEventListener('click', () => charPicker(meBtn, { selected: st.me, title: '自分のキャラ', onPick: (id) => { st.me = id; drawB(); calc(true); } }));
-    const cats = el('div', { class: 'chips', role: 'group', 'aria-label': '候補にする技分類' },
+    const cats = el('div', { class: 'chips cats', role: 'group', 'aria-label': '候補にする技分類' },
       CATEGORIES.map((c) => chip(c === 'スーパーアーツ' ? 'SA' : c, st.cats.includes(c), () => {
         st.cats = st.cats.includes(c) ? st.cats.filter((x) => x !== c) : CATEGORIES.filter((x) => x === c || st.cats.includes(x));
         drawB(); calc(true);
