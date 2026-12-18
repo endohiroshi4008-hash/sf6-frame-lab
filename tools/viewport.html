@@ -39,7 +39,7 @@ async function waitReady(w, ms = 6000) {
   while (Date.now() - t0 < ms) {
     const d = w.document;
     if (d && d.querySelector('#main') && !/読み込み中/.test(d.querySelector('#main').textContent) && d.querySelector('#main').children.length) return true;
-    await sleep(50);
+    await sleep(10);
   }
   return false;
 }
@@ -58,6 +58,14 @@ async function run(w, f) {
     if (a.v !== undefined) { e.focus(); e.value = a.v; e.dispatchEvent(new w.Event('input', { bubbles: true })); e.dispatchEvent(new w.Event('change', { bubbles: true })); }
     else if (a.key) { e.dispatchEvent(new w.KeyboardEvent('keydown', { key: a.key, bubbles: true })); }
     else if (a.focus) e.focus();
+    else if (a.t) {
+      // Timed click: milliseconds until the result count text changes (update time).
+      const cnt = () => (d.querySelector('.count') || {}).textContent;
+      const before = cnt(); const t0 = w.performance.now();
+      e.click();
+      while (cnt() === before && w.performance.now() - t0 < 3000) await new Promise((r) => w.setTimeout(r, 1));
+      f.notes.push(`${a.t}${Math.round(w.performance.now() - t0)}ms`);
+    }
     else e.click();
     await sleep(a.after || 250);
   }
@@ -89,6 +97,7 @@ async function load(spec) {
   w.addEventListener('unhandledrejection', (e) => f.errors.push(String(e.reason)));
   const oe = w.console.error; w.console.error = (...x) => { f.errors.push(x.join(' ')); oe.apply(w.console, x); };
   f.ready = await waitReady(w);
+  f.load = Math.round(w.performance.now());
   await sleep(200);
   await run(w, f);
   await sleep(300);
@@ -104,7 +113,7 @@ addEventListener('hashchange', () => location.reload());
 (async () => {
   await sleep(Number(P.get('d') || 1500));
   for (const s of frames) await load(s);
-  document.getElementById('sum').textContent = results.map((f) => `${f.spec}: 表示${f.ready ? 'OK' : '失敗'} 横スクロール${f.hscroll}px エラー${f.errors.length}${f.errors.length ? '（' + f.errors.join(' / ').slice(0, 200) + '）' : ''} ${f.count} ${f.notes.join(' ')}`).join(' ｜ ');
+  document.getElementById('sum').textContent = results.map((f) => `${f.spec}: 表示${f.ready ? 'OK' : '失敗'} 横スクロール${f.hscroll}px 読込${f.load}ms エラー${f.errors.length}${f.errors.length ? '（' + f.errors.join(' / ').slice(0, 200) + '）' : ''} ${f.count} ${f.notes.join(' ')}`).join(' ｜ ');
   if (frames[0] === 'full') document.getElementById('sum').style.cssText = 'position:fixed;left:-9999px';
 })();
 </script>
