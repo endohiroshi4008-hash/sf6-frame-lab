@@ -153,9 +153,11 @@ export function renderCalc(main, urlSt, nav) {
       const trades = fastest(st.dCh, (s) => s === g.gap + 1);
       extra = el('div', {},
         el('h3', {}, `${charName(st.dCh)}が割り込みに使える技（発生${g.gap}F以下）：${beats.length}件`),
-        beats.length ? el('div', { class: 'row' }, beats.slice(0, 20).map((m) => el('span', {}, link(m, nav), `発生${single(m, 'startup')}`))) : el('p', { class: 'note' }, 'ありません'),
+        beats.length ? el('div', { class: 'mvgrid' }, beats.slice(0, 20).map((m) => el('span', {}, link(m, nav), el('span', { class: 'num' }, `発生${single(m, 'startup')}`)))) : el('p', { class: 'note' }, 'ありません'),
+        beats.length > 20 ? el('p', { class: 'note' }, `発生の早い順に20件を表示しています（全${beats.length}件）。`) : null,
         el('h3', {}, `相打ちになる技（発生${g.gap + 1}F）：${trades.length}件`),
-        trades.length ? el('div', { class: 'row' }, trades.slice(0, 20).map((m) => link(m, nav))) : el('p', { class: 'note' }, 'ありません'),
+        trades.length ? el('div', { class: 'mvgrid' }, trades.slice(0, 20).map((m) => el('span', {}, link(m, nav)))) : el('p', { class: 'note' }, 'ありません'),
+        trades.length > 20 ? el('p', { class: 'note' }, `20件を表示しています（全${trades.length}件）。`) : null,
         el('p', { class: 'note' }, '通常状態から出せる技だけを挙げています（ジャンプ中・派生などは除外）。'));
     }
     const N = Math.max(sB, adv + 1) + 3;

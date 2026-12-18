@@ -596,3 +596,7 @@ body.noscroll { overflow: hidden; }
   .seg { display: flex; flex-wrap: nowrap; max-width: 100%; }
   .seg > button, .seg > [role=tab] { flex: 1 1 auto; min-width: 0; padding: 0 6px; white-space: nowrap; font-size: 14px; }
 }
+/* calc: move lists as an even grid */
+.mvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 2px 12px; margin: 4px 0 8px; }
+.mvgrid > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 36px; padding: 4px 0; border-bottom: 1px solid var(--line); }
+.mvgrid .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
