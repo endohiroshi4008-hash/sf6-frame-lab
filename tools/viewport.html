@@ -75,6 +75,7 @@ async function load(spec) {
   ifr.style.width = W + 'px'; ifr.style.height = H + 'px';
   if (sc !== 1) ifr.style.transform = `scale(${sc})`;
   ifr.title = `${W}×${H}`;
+  ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
   box.append(ifr);
   if (!full) fig.append(cap);
   fig.append(box);
@@ -99,7 +100,9 @@ async function load(spec) {
   cap.innerHTML = `${W}×${H}${sc !== 1 ? `（${Math.round(sc * 100)}%表示）` : ''}　ページ横スクロール：${f.hscroll > 0 ? `<b class="ng">あり ${f.hscroll}px</b>` : 'なし'}　エラー：${f.errors.length ? `<b class="ng">${f.errors.length}</b>` : '0'}${f.notes.length ? '　<b class="ng">' + f.notes.join(' ') + '</b>' : ''}`;
   results.push(f);
 }
+addEventListener('hashchange', () => location.reload());
 (async () => {
+  await sleep(Number(P.get('d') || 1500));
   for (const s of frames) await load(s);
   document.getElementById('sum').textContent = results.map((f) => `${f.spec}: 表示${f.ready ? 'OK' : '失敗'} 横スクロール${f.hscroll}px エラー${f.errors.length}${f.errors.length ? '（' + f.errors.join(' / ').slice(0, 200) + '）' : ''} ${f.count} ${f.notes.join(' ')}`).join(' ｜ ');
   if (frames[0] === 'full') document.getElementById('sum').style.cssText = 'position:fixed;left:-9999px';
