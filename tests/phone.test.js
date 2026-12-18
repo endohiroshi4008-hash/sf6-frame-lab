@@ -62,9 +62,11 @@ test('phones: aligned value columns, one-tap sort, select mode, same results', a
   await tick(20);
   assert.equal(Selection.get().length, 1);
   assert.match(btn('比較', $('.ptools')).textContent, /1/);
+  assert.ok(!btn('比較', $('.ptools')).classList.contains('gone'));
   btn('完了', $('.ptools')).click();
   await tick(20);
   assert.ok(!$('.mlist.v2 li input[type=checkbox]'));
+  assert.ok(btn('比較', $('.ptools')).classList.contains('gone'), 'compare button only while selecting');
   Selection.clear();
 });
 

@@ -8,13 +8,14 @@ export function phoneTools({ view, nav, menu }) {
   const cnt = el('span', { class: 'cnt' });
   const cmpBtn = el('button', { type: 'button', class: 'btn sm primary', onclick: () => nav.go('compare', null, { ids: Selection.get() }) }, '比較', cnt);
   const menuBtn = el('button', { type: 'button', class: 'btn sm caret', 'aria-haspopup': 'dialog' }, '表示');
+  // The comparison count is already on the 比較 tab at the bottom; it shows here only while selecting.
   const box = el('div', { class: 'ptools phoneonly' }, selBtn, cmpBtn, menuBtn);
 
   function refresh() {
     const k = Selection.get().length;
     cnt.textContent = String(k);
-    cmpBtn.hidden = k < 1;
     const on = view.selecting;
+    cmpBtn.classList.toggle('gone', k < 1 || !on);
     selBtn.textContent = on ? '完了' : '選択';
     selBtn.setAttribute('aria-pressed', String(on));
     selBtn.title = on ? '選択を終える（行をタップすると詳細が開く状態に戻ります）' : '行をタップして比較する技を選ぶ';
