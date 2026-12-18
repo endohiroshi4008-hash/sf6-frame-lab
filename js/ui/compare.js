@@ -192,7 +192,7 @@ export function renderCompare(main, urlSt, nav) {
           const extra = [];
           if (sk && v !== null && v === sk.max) extra.push(el('small', { class: 'mm2 max' }, '最大'));
           if (sk && v !== null && v === sk.min) extra.push(el('small', { class: 'mm2 min' }, '最小'));
-          if (baseM && m !== baseM && v !== null) { const b = single(k, baseM); if (b !== null) extra.push(el('small', { class: 'diff' }, `${v - b > 0 ? '+' : ''}${v - b}`)); }
+          if (baseM && m !== baseM && v !== null) { const b = single(k, baseM); if (b !== null && v !== b) extra.push(el('small', { class: 'diff' }, `${v - b > 0 ? '+' : ''}${v - b}`)); }
           return el('span', { class: 'lv stack' }, renderCell(k, m), extra.length ? el('span', { class: 'sub' }, extra) : null);
         };
         const ul = el('ul', { class: 'mlist v2 tall', 'aria-label': '比較中の技' }, sorted.map((m) => el('li', { class: m === baseM ? 'selrow' : '' },
