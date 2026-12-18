@@ -604,7 +604,8 @@ body.noscroll { overflow: hidden; }
 /* detail panel on phones: fill the screen exactly (100vw can include a scrollbar) and keep the actions to one row */
 @media (max-width: 760px) {
   dialog.detail { inset: 0; width: auto; max-width: none; }
-  .dactions { flex-wrap: wrap; padding: 8px 12px; }
+  .dactions { flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px; scrollbar-width: none; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
+  .dactions::-webkit-scrollbar { display: none; }
   .dactions > * { flex: 0 0 auto; white-space: nowrap; }
   .dactions .btn.sm { min-height: 44px; padding: 0 12px; }
   .dactions a { display: inline-flex; align-items: center; min-height: 44px; }
