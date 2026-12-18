@@ -584,3 +584,10 @@ body.noscroll { overflow: hidden; }
   .top { gap: 8px; padding: 0 10px; }
   #nav a { padding: 0 8px; }
 }
+@media (max-width: 760px) {
+  .step { padding: 10px 12px; gap: 8px; }
+  .step h2 { font-size: 15px; }
+  .step .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .step .cats::-webkit-scrollbar { display: none; }
+  .step .cats .chip { flex: none; }
+}
