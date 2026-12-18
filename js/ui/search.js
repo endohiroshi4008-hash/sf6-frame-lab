@@ -131,7 +131,7 @@ export function renderSearch(main, urlSt, nav) {
   const selBox = el('div', { class: 'selbox deskonly' }, el('span', { class: 'note' }, '行の ✓ で比較に追加'), cmpBtn, selClear);
   const ptools = phoneTools({ view, nav, menu: (close) => [
     el('button', { type: 'button', class: 'btn', onclick: () => { close(false); sortDialog(st.sort, (s) => { st.sort = s; update({ push: true }); }); } },
-      st.sort.length ? `並べ替え：${sortText(st.sort)}` : '並べ替え（複数の項目で並べる）'),
+      st.sort.length ? sortText(st.sort) : '並べ替え（複数の項目で並べる）'),
     menuSeg('表示', [['list', '一覧'], ['table', '表']], st.view, (v) => { st.view = v; update({ push: true }); close(false); }),
     menuSeg('グループ', [['', 'なし'], ['ch', 'キャラ別'], ['cat', '技分類別']], st.grp || '', (v) => { st.grp = v || null; grpSel.value = v; update({ push: true }); close(false); }),
     st.view === 'table' ? el('button', { type: 'button', class: 'btn', onclick: () => { close(false); columnsDialog(st, st.q, (c) => { Object.assign(st, c); update({ push: true }); }); } }, `表の列を選ぶ（${PRESETS[st.pre] ? PRESETS[st.pre].label : 'カスタム'}）`) : null,

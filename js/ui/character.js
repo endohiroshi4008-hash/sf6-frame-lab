@@ -110,7 +110,7 @@ export function renderCharacter(main, arg, urlSt, nav) {
   const cmpBtn = el('button', { type: 'button', class: 'btn sm primary', onclick: () => nav.go('compare', null, { ids: Selection.get() }) }, '比較する', selCount);
   const ptools = phoneTools({ view, nav, menu: (close) => [
     el('button', { type: 'button', class: 'btn', onclick: () => { close(false); sortDialog(st.sort, (s) => { st.sort = s; update(true); }); } },
-      st.sort.length ? `並べ替え：${sortText(st.sort)}` : '並べ替え（複数の項目で並べる）'),
+      st.sort.length ? sortText(st.sort) : '並べ替え（複数の項目で並べる）'),
     menuSeg('表示', [['list', '一覧'], ['table', '表']], st.view, (v) => { st.view = v; update(true); close(false); }),
     menuSeg('グループ', [['', 'なし'], ['cat', '技分類別']], st.grp || '', (v) => { st.grp = v || null; grpSel.value = v; update(true); close(false); }),
     st.view === 'table' ? el('button', { type: 'button', class: 'btn', onclick: () => { close(false); columnsDialog(st, query(), (x) => { Object.assign(st, x); update(true); }); } }, `表の列を選ぶ（${PRESETS[st.pre] ? PRESETS[st.pre].label : 'カスタム'}）`) : null,

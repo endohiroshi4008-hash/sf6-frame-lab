@@ -745,3 +745,9 @@ dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
 }
 .basesel select { width: 100%; max-width: 100%; min-width: 0; }
 .grid tbody tr[data-open] { cursor: pointer; }
+@media (max-width: 760px) {
+  /* While picking moves for comparison the text box steps aside for the buttons. */
+  .rbar:has(.ptools .btn[aria-pressed="true"]) > .qtext { display: none; }
+  .rbar:has(.ptools .btn[aria-pressed="true"]) > .ptools { margin-left: 0; flex: 1; }
+  .rbar:has(.ptools .btn[aria-pressed="true"]) > .ptools .btn { flex: 1; }
+}
