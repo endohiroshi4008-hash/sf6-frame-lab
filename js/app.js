@@ -137,3 +137,12 @@ async function start() {
 }
 
 start();
+
+// 「/」で検索欄へ（入力中は普通の文字として扱う）。
+document.addEventListener('keydown', (e) => {
+  if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const t = e.target;
+  if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"], dialog')) return;
+  const box = document.querySelector('#main input[type=search]');
+  if (box) { e.preventDefault(); box.focus(); box.select(); }
+});

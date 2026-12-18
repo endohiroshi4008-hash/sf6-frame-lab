@@ -147,7 +147,8 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
     }
     const m = it;
     const sel = selectable && Selection.has(m.id);
-    const tr = el('tr', { class: sel ? 'selrow' : '', 'aria-rowindex': String(i + 2) });
+    // The whole row opens the detail (the name stays the keyboard / screen-reader target).
+    const tr = el('tr', { class: sel ? 'selrow' : '', 'aria-rowindex': String(i + 2), dataset: { open: m.id } });
     for (const k of st._lead) {
       const td = el('td', { class: `sk c-${k}${k === 'name' ? ' edge' : ''}`, style: { left: st._lefts[k] + 'px' } });
       if (k === 'sel') td.append(el('label', { title: '比較に追加' }, el('input', { type: 'checkbox', checked: sel, dataset: { id: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}を比較に追加` })));
@@ -276,6 +277,7 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
       cb.closest('tr, li').classList.toggle('selrow', cb.checked);
       return;
     }
+    if (e.target.closest('label, input, a')) return;
     const b = e.target.closest('[data-open]');
     if (b && onOpen) onOpen(b.dataset.open);
   });
