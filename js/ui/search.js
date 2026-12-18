@@ -179,7 +179,7 @@ export function renderSearch(main, urlSt, nav) {
   const sheetChips = el('div', { class: 'sect' });
   const seeBtn = el('button', { type: 'button', class: 'btn primary', onclick: () => togglePanel(false) });
   const panel = el('aside', { class: 'fpanel', id: 'fpanel', 'aria-label': '詳細条件' },
-    el('header', {}, el('h2', {}, '詳細条件'), el('button', { type: 'button', class: 'close', 'aria-label': '詳細条件を閉じる', onclick: () => togglePanel(false) }, '×')),
+    el('header', {}, el('h2', {}, isPhone() ? '絞り込み' : '詳細条件'), el('button', { type: 'button', class: 'close', 'aria-label': isPhone() ? '絞り込みを閉じる' : '詳細条件を閉じる', onclick: () => togglePanel(false) }, '×')),
     el('div', { class: 'body' },
       el('div', { class: 'quickonly' }, el('div', { class: 'sect' }, el('label', { class: 'label' }, '技名・コマンド'), sheetQ), sheetChips, sheetRanges,
         el('div', { class: 'sect' }, el('button', { type: 'button', class: 'btn caret', 'aria-haspopup': 'menu', onclick: (e) => openExamples(e.currentTarget) }, '検索例から選ぶ'))),
@@ -202,7 +202,8 @@ export function renderSearch(main, urlSt, nav) {
     advBtn.setAttribute('aria-expanded', String(open));
     if (open) {
       editor.setRoot(st.q);
-      const f = panel.querySelector(window.innerWidth <= 1100 ? '.quickonly input' : '.qb select, .qb button');
+      // Phones: no keyboard popping up over the sheet; focus its close button instead.
+      const f = panel.querySelector(isPhone() ? 'header .close' : window.innerWidth <= 1100 ? '.quickonly input' : '.qb select, .qb button');
       if (f) f.focus();
       document.body.classList.toggle('noscroll', window.innerWidth <= 1100);
     } else {

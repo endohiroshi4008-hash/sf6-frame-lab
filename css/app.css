@@ -723,3 +723,8 @@ dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
   .charhead { flex-wrap: nowrap; align-items: baseline; }
   .charmeta { flex-wrap: nowrap; white-space: nowrap; overflow: hidden; }
 }
+@media (max-width: 760px) {
+  .fpanel .rng { display: flex; width: 100%; }
+  .fpanel .rng input { flex: 1 1 0; min-width: 0; width: auto; }
+  .fpanel .rng > .lab { flex: none; min-width: 5.5em; }
+}
