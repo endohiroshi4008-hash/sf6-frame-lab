@@ -16,10 +16,13 @@ export function closeDetail(silent = false) {
 
 const STAT_KEYS = [['startup', '発生'], ['active', '持続'], ['recovery', '硬直'], ['hit', 'ヒット'], ['guard', 'ガード'], ['damage', 'ダメージ']];
 
-export function openDetail(id, nav) {
+let origin = null;
+export function openDetail(id, nav, opts = {}) {
   const m = App.byId[id];
   if (!m) return;
-  const back = document.activeElement;
+  const stepping = !!current;
+  const back = stepping && origin ? origin : document.activeElement;
+  origin = back;
   closeDetail(true);
   const scrollY = window.scrollY;
   const dlg = el('dialog', { class: 'detail', 'aria-labelledby': 'dtitle' });
@@ -76,6 +79,20 @@ export function openDetail(id, nav) {
   const used = el('table', { class: 'kv' }, el('tbody', {}, FIELDS.filter((f) => !['ch', 'name', 'any', 'cmd', 'notes', 'combo_scaling', 'active'].includes(f.key)).map((f) =>
     el('tr', {}, el('th', { scope: 'row' }, f.label, el('small', {}, SRC_LABEL[f.src])), el('td', {}, renderCell(f.key, m))))));
 
+  // Previous / next move in the order the list was showing (so a character can be read through without closing).
+  const order = Array.isArray(App.shown) && App.shown.includes(m.id) ? App.shown : (App.byChar[m.ch] || []).map((x) => x.id);
+  const at = order.indexOf(m.id);
+  const stepTo = (j) => { const nid = order[j]; if (nid) openDetail(nid, nav, { focus: j < at ? 'prev' : 'next' }); };
+  const prevBtn = el('button', { type: 'button', class: 'btn', dataset: { step: 'prev' }, disabled: at <= 0, onclick: () => stepTo(at - 1) }, '‹ 前の技');
+  const nextBtn = el('button', { type: 'button', class: 'btn', dataset: { step: 'next' }, disabled: at < 0 || at >= order.length - 1, onclick: () => stepTo(at + 1) }, '次の技 ›');
+  const pos = el('span', { class: 'pos' }, at >= 0 ? `${at + 1} / ${order.length}` : '');
+  const stepper = el('div', { class: 'dstep', role: 'group', 'aria-label': '前後の技' }, prevBtn, pos, nextBtn);
+  dlg.addEventListener('keydown', (e) => {
+    if (e.target.closest && e.target.closest('input, select, textarea')) return;
+    if (e.key === 'ArrowLeft' && at > 0) { e.preventDefault(); stepTo(at - 1); }
+    if (e.key === 'ArrowRight' && at >= 0 && at < order.length - 1) { e.preventDefault(); stepTo(at + 1); }
+  });
+
   const ch = App.charById[m.ch];
   dlg.append(el('div', { class: 'dlg' },
     el('header', {},
@@ -91,7 +108,8 @@ export function openDetail(id, nav) {
       facts,
       el('details', { class: 'more' }, el('summary', {}, '公式表の原文（変更なし）'), rawTable),
       el('details', { class: 'more' }, el('summary', {}, '検索・計算に使う値と出典'), used),
-      el('p', { class: 'srcline' }, `出典：${App.data.source}（${ch && ch.captured_at ? ch.captured_at.slice(0, 10) + ' 取得' : '取得日不明'}）　`, officialLink(m, m.url)))));
+      el('p', { class: 'srcline' }, `出典：${App.data.source}（${ch && ch.captured_at ? ch.captured_at.slice(0, 10) + ' 取得' : '取得日不明'}）　`, officialLink(m, m.url))),
+    stepper));
 
   dlg.addEventListener('close', () => {
     dlg.remove();
@@ -103,5 +121,6 @@ export function openDetail(id, nav) {
   dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
   document.body.append(dlg);
   dlg.showModal();
-  dlg.querySelector('.close').focus();
+  const f = opts.focus && dlg.querySelector(`[data-step="${opts.focus}"]:not([disabled])`);
+  (f || dlg.querySelector('.close')).focus();
 }

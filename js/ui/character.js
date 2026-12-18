@@ -7,6 +7,7 @@ import { openDetail } from './detail.js';
 import { charPicker } from './pop.js';
 import { PRESETS, effectiveColumns, cycleSort, sortDialog, columnsDialog, sortText, normalizeColState } from './columns.js';
 import { textItem } from './describe.js';
+import { phoneTools, menuSeg } from './phonebar.js';
 
 function normalize(s, ch) {
   const cs = normalizeColState(s || {});
@@ -47,9 +48,21 @@ export function renderCharacter(main, arg, urlSt, nav) {
   const meta = el('div', { class: 'charmeta' },
     c.health ? el('span', {}, '体力 ', el('b', {}, c.health.toLocaleString())) : null,
     el('span', {}, '技数 ', el('b', {}, String((App.byChar[ch] || []).length))),
-    c.captured_at ? el('span', {}, `取得 ${c.captured_at.slice(0, 10)}`) : null,
+    c.captured_at ? el('span', { class: 'deskonly' }, `取得 ${c.captured_at.slice(0, 10)}`) : null,
     el('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, '公式フレーム表'));
   main.append(el('h1', { class: 'sr' }, `${c.name}のフレーム表`), el('div', { class: 'charhead' }, charBtn, meta));
+  // Phones: switch characters from the bottom of the screen (previous / pick / next).
+  const order = App.chars.map((x) => x.id);
+  const at = order.indexOf(ch);
+  const prevId = order[(at - 1 + order.length) % order.length], nextId = order[(at + 1) % order.length];
+  const keep = () => ({ ...urlState(st), text: '' });
+  const pickBtn = el('button', { type: 'button', class: 'btn caret grow', 'aria-haspopup': 'dialog', 'aria-label': `キャラクター：${c.name}（変更）` }, c.name);
+  pickBtn.addEventListener('click', () => charPicker(pickBtn, { selected: ch, allowUnpublished: true, title: 'キャラクターを選ぶ', onPick: (id) => nav.go('char', id, keep()) }));
+  main.append(el('div', { class: 'qbtns charbar phoneonly', role: 'group', 'aria-label': 'キャラクターの切り替え' },
+    el('button', { type: 'button', class: 'btn', 'aria-label': `前のキャラ（${App.charById[prevId].name}）`, onclick: () => nav.go('char', prevId, keep()) }, '‹ ', el('span', { class: 'nb' }, App.charById[prevId].name)),
+    pickBtn,
+    el('button', { type: 'button', class: 'btn', 'aria-label': `次のキャラ（${App.charById[nextId].name}）`, onclick: () => nav.go('char', nextId, keep()) }, el('span', { class: 'nb' }, App.charById[nextId].name), ' ›')),
+    el('div', { class: 'actspace phoneonly', 'aria-hidden': 'true' }));
 
   if (c.status !== 'acquired') {
     main.append(el('div', { class: 'empty' }, el('strong', {}, `${c.name}のフレームデータは公式に未公開です`),
@@ -80,14 +93,11 @@ export function renderCharacter(main, arg, urlSt, nav) {
   const view = createResultView({ showChar: false, onOpen: (id) => openDetail(id, nav), onSort: (key, add) => { st.sort = cycleSort(st.sort, key, add); update(true); }, label: `${c.name}の技` });
   view.onResize = () => update(false);
   const countEl = el('div', { class: 'count', role: 'status', 'aria-live': 'polite' });
-  const sortBtn = el('button', { type: 'button', class: 'btn sm', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update(true); }) });
-  const colBtn = el('button', { type: 'button', class: 'btn sm', onclick: () => columnsDialog(st, query(), (x) => { Object.assign(st, x); update(true); }) });
-  const grpSel = el('select', { 'aria-label': 'グループ化' }, [['', 'グループなし'], ['cat', '技分類別']].map(([v, t]) => el('option', { value: v, selected: (st.grp || '') === v }, t)));
+  const sortBtn = el('button', { type: 'button', class: 'btn sm deskonly', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update(true); }) });
+  const colBtn = el('button', { type: 'button', class: 'btn sm deskonly', onclick: () => columnsDialog(st, query(), (x) => { Object.assign(st, x); update(true); }) });
+  const grpSel = el('select', { 'aria-label': 'グループ化', class: 'deskonly' }, [['', 'グループなし'], ['cat', '技分類別']].map(([v, t]) => el('option', { value: v, selected: (st.grp || '') === v }, t)));
   grpSel.addEventListener('change', () => { st.grp = grpSel.value || null; update(true); });
-  const viewSeg = el('div', { class: 'seg phoneonly', role: 'group', 'aria-label': '表示方法' },
-    [['list', '一覧'], ['table', '表']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(st.view === v), dataset: { v },
-      onclick: () => { st.view = v; for (const b of viewSeg.children) b.setAttribute('aria-pressed', String(b.dataset.v === v)); update(true); } }, t)));
-  const crossBtn = el('button', { type: 'button', class: 'btn sm', title: 'キャラ・技分類・文字の条件を引き継いで全技横断検索を開きます。そこでキャラを外すと全キャラが対象になります。', onclick: () => {
+  const crossBtn = el('button', { type: 'button', class: 'btn sm deskonly', title: 'キャラ・技分類・文字の条件を引き継いで全技横断検索を開きます。そこでキャラを外すと全キャラが対象になります。', onclick: () => {
     const items = [{ field: 'ch', op: 'any', vals: [ch] }];
     if (st.cats.length) items.push({ field: 'cat', op: 'any', vals: st.cats.slice() });
     const t = textItem(st.text);
@@ -96,8 +106,16 @@ export function renderCharacter(main, arg, urlSt, nav) {
   } }, 'この条件で横断検索へ');
   const selCount = el('span', { class: 'cnt' });
   const cmpBtn = el('button', { type: 'button', class: 'btn sm primary', onclick: () => nav.go('compare', null, { ids: Selection.get() }) }, '比較する', selCount);
-  const rbar = el('div', { class: 'rbar' }, countEl, el('span', { class: 'sep' }), sortBtn, colBtn, grpSel, viewSeg, crossBtn,
-    el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー'), el('div', { class: 'selbox' }, cmpBtn));
+  const ptools = phoneTools({ view, nav, menu: (close) => [
+    el('button', { type: 'button', class: 'btn', onclick: () => { close(false); sortDialog(st.sort, (s) => { st.sort = s; update(true); }); } },
+      st.sort.length ? `並べ替え：${sortText(st.sort)}` : '並べ替え（複数の項目で並べる）'),
+    menuSeg('表示', [['list', '一覧'], ['table', '表']], st.view, (v) => { st.view = v; update(true); close(false); }),
+    menuSeg('グループ', [['', 'なし'], ['cat', '技分類別']], st.grp || '', (v) => { st.grp = v || null; grpSel.value = v; update(true); close(false); }),
+    st.view === 'table' ? el('button', { type: 'button', class: 'btn', onclick: () => { close(false); columnsDialog(st, query(), (x) => { Object.assign(st, x); update(true); }); } }, `表の列を選ぶ（${PRESETS[st.pre] ? PRESETS[st.pre].label : 'カスタム'}）`) : null,
+    el('button', { type: 'button', class: 'btn', onclick: () => { close(false); crossBtn.click(); } }, 'この条件で全キャラを横断検索'),
+  ] });
+  const rbar = el('div', { class: 'rbar' }, countEl, el('span', { class: 'sep' }), sortBtn, colBtn, grpSel, crossBtn,
+    el('button', { type: 'button', class: 'btn sm quiet deskonly', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー'), el('div', { class: 'selbox deskonly' }, cmpBtn), ptools.node);
   const infoHost = el('div', { class: 'row' });
   main.append(el('div', { class: 'sbar' }, el('div', { class: 'line' }, tabs), el('div', { class: 'line' }, el('div', { class: 'qtext' }, tInput))),
     el('section', { class: 'results', 'aria-label': `${c.name}の技` }, rbar, infoHost, view.root));
@@ -131,6 +149,7 @@ export function renderCharacter(main, arg, urlSt, nav) {
     colBtn.textContent = `列：${PRESETS[st.pre] ? PRESETS[st.pre].label : 'カスタム'}`;
     clear(infoHost);
     if (ec.dropped.length && mode === 'table') infoHost.append(el('span', { class: 'note' }, `画面幅に合わせて「${ec.dropped.map((k) => FIELD[k].short).join('・')}」を省略しています。`));
+    ptools.refresh();
     document.documentElement.style.setProperty('--bar-h', (rbar.offsetHeight || 0) + 'px');
     if (push) nav.replace('char', ch, urlState(st), true); else replaceUrl();
   }

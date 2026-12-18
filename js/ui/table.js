@@ -7,7 +7,7 @@ import { el, clear, renderCell, charName, Selection, headLabel, isPhone, App } f
 import { WIDTH, NUMERIC } from './columns.js';
 
 const GROUP_H = { table: 34, list: 36 };
-const ROW_H = { table: 44, list: 68 };
+const ROW_H = { table: 44, list: 60 };
 
 export function toRows(groups) {
   if (groups.length === 1 && groups[0].key === null) return groups[0].moves;
@@ -27,6 +27,7 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
   let range = [-1, -1];
   let scrollMode = false;
   let tw, table, colgroup, thead, tbody, list, hint;
+  let selecting = false;
 
   const isGroup = (it) => it.g !== undefined;
 
@@ -196,9 +197,39 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
   }
 
   // ---------- phone list ----------
+  // One move per row: the name on the left, the key numbers in fixed columns on the right so they
+  // line up from row to row. The column heads stick under the result bar and sort with one tap.
+  function listStats() {
+    const n = (window.innerWidth || 390) >= 390 ? 4 : 3;
+    const base = (st.stats.length ? st.stats : ['startup', 'guard', 'hit', 'damage']).filter((k) => NUMERIC.has(k));
+    const out = base.slice(0, n);
+    // Searched or sorted numbers take the place of the standard ones they are not already among.
+    const extra = st.qcols.filter((k) => NUMERIC.has(k) && !out.includes(k));
+    for (const k of extra) {
+      const i = [...out.keys()].reverse().find((j) => !st.qcols.includes(out[j]));
+      if (i === undefined) break;
+      out[i] = k;
+    }
+    return out;
+  }
+
   function buildList() {
-    list = el('ul', { class: 'mlist', 'aria-label': label });
-    root.append(list);
+    const ks = listStats();
+    st._lks = ks;
+    const head = el('div', { class: 'lhead' + (selecting ? ' selecting' : ''), style: { '--n': String(ks.length) } },
+      selecting ? el('span', { class: 'lsel' }, el('span', { class: 'sr' }, '選択'), '✓') : null,
+      el('span', { class: 'lname' }, showChar ? 'キャラ・技名' : '技名'),
+      ks.map((k) => {
+        const si = st.sorts.findIndex((x) => x.field === k);
+        const s = si >= 0 ? st.sorts[si] : null;
+        const b = el('button', { type: 'button', class: 'lk' + (st.qcols.includes(k) ? ' q' : '') + (s ? ' sorted' : ''), dataset: { k },
+          'aria-label': `${FIELD[k].label}で並べ替え${s ? `（現在${s.dir === 'desc' ? '大きい順' : '小さい順'}）` : ''}` },
+          headLabel(k), s ? el('span', { class: 'arrow', 'aria-hidden': 'true' }, s.dir === 'desc' ? '▼' : '▲') : null);
+        b.addEventListener('click', () => onSort && onSort(k, false));
+        return b;
+      }));
+    list = el('ul', { class: 'mlist v2' + (selecting ? ' selecting' : ''), 'aria-label': label, style: { '--n': String(ks.length) } });
+    root.append(head, list);
     renderList(true);
   }
 
@@ -207,15 +238,21 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
     if (isGroup(it)) return el('li', { class: 'grp' }, `${it.g}（${it.count}件）`);
     const m = it;
     const sel = selectable && Selection.has(m.id);
-    const stats = el('span', { class: 'l2' });
-    for (const k of st.stats) {
-      stats.append(el('span', { class: 'st' + (st.qcols.includes(k) ? ' q' : '') }, el('i', {}, headLabel(k)), renderCell(k, m)));
+    const vals = st._lks.map((k) => {
+      const c = renderCell(k, m);
+      const long = (c.textContent || '').length > 4;
+      return el('span', { class: 'lv' + (st.qcols.includes(k) ? ' q' : '') + (long ? ' long' : '') }, c);
+    });
+    const who = [st.rank ? `${st._ranks.get(m)}.` : '', showChar ? charName(m.ch) : ''].filter(Boolean).join(' ');
+    const name = el('span', { class: 'lname' }, who ? el('span', { class: 'ch' }, who) : null, el('span', { class: 'nm' }, m.name));
+    if (selecting) {
+      return el('li', { class: sel ? 'selrow' : '' },
+        el('label', { class: 'main' },
+          el('span', { class: 'lsel' }, el('input', { type: 'checkbox', checked: sel, dataset: { id: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}を比較に追加` })),
+          name, vals));
     }
     return el('li', { class: sel ? 'selrow' : '' },
-      el('button', { type: 'button', class: 'main', dataset: { open: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}（詳細を開く）` },
-        el('span', { class: 'l1' }, st.rank ? el('span', { class: 'rk' }, `${st._ranks.get(m)}.`) : null, showChar ? el('span', { class: 'ch' }, charName(m.ch)) : null, el('span', { class: 'nm' }, m.name)),
-        stats),
-      selectable ? el('label', { class: 'sel', title: '比較に追加' }, el('input', { type: 'checkbox', checked: sel, dataset: { id: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}を比較に追加` })) : el('span'));
+      el('button', { type: 'button', class: 'main', dataset: { open: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}（詳細を開く）` }, name, vals));
   }
 
   function renderList(force) {
@@ -288,6 +325,9 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
       build();
     },
     refresh() { range = [-1, -1]; renderBody(true); },
+    // Phones: tapping a row selects it for comparison instead of opening it.
+    get selecting() { return selecting; },
+    setSelecting(on) { selecting = !!on; build(); },
     onResize: null,
   };
   return api;

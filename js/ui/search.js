@@ -7,6 +7,7 @@ import { createResultView, toRows } from './table.js';
 import { openDetail } from './detail.js';
 import { charPicker, openPop } from './pop.js';
 import { PRESETS, effectiveColumns, cycleSort, sortDialog, columnsDialog, sortText, normalizeColState, DATA_KEYS } from './columns.js';
+import { phoneTools, menuSeg } from './phonebar.js';
 import { describe, describeCond, isNegative, readQuick, setQuickItem, textItem, rangeItem, rangeStrings } from './describe.js';
 
 const n = (field, op, a, b) => ({ field, op, a: String(a), b: b === undefined ? '' : String(b), mode: 'single', ann: false });
@@ -118,20 +119,26 @@ export function renderSearch(main, urlSt, nav) {
   view.onResize = () => update({});
 
   const countEl = el('div', { class: 'count', role: 'status', 'aria-live': 'polite' });
-  const sortBtn = el('button', { type: 'button', class: 'btn sm', 'aria-haspopup': 'dialog', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update({ push: true }); }) });
-  const colBtn = el('button', { type: 'button', class: 'btn sm', 'aria-haspopup': 'dialog', onclick: () => columnsDialog(st, st.q, (c) => { Object.assign(st, c); update({ push: true }); }) });
-  const grpSel = el('select', { 'aria-label': 'グループ化', class: 'sm' },
+  const sortBtn = el('button', { type: 'button', class: 'btn sm deskonly', 'aria-haspopup': 'dialog', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update({ push: true }); }) });
+  const colBtn = el('button', { type: 'button', class: 'btn sm deskonly', 'aria-haspopup': 'dialog', onclick: () => columnsDialog(st, st.q, (c) => { Object.assign(st, c); update({ push: true }); }) });
+  const grpSel = el('select', { 'aria-label': 'グループ化', class: 'sm deskonly' },
     [['', 'グループなし'], ['ch', 'キャラ別'], ['cat', '技分類別']].map(([v, t]) => el('option', { value: v, selected: (st.grp || '') === v }, t)));
   grpSel.addEventListener('change', () => { st.grp = grpSel.value || null; update({ push: true }); });
-  const viewSeg = el('div', { class: 'seg phoneonly', role: 'group', 'aria-label': '表示方法' },
-    [['list', '一覧'], ['table', '表']].map(([v, t]) => el('button', { type: 'button', 'aria-pressed': String(st.view === v), dataset: { v },
-      onclick: () => { st.view = v; for (const b of viewSeg.children) b.setAttribute('aria-pressed', String(b.dataset.v === v)); update({ push: true }); } }, t)));
-  const urlBtn = el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー');
+  const urlBtn = el('button', { type: 'button', class: 'btn sm quiet deskonly', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー');
   const selCount = el('span', { class: 'cnt' });
   const cmpBtn = el('button', { type: 'button', class: 'btn sm primary', onclick: () => nav.go('compare', null, { ids: Selection.get() }) }, '比較する', selCount);
   const selClear = el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { Selection.clear(); view.refresh(); } }, '選択解除');
-  const selBox = el('div', { class: 'selbox' }, el('span', { class: 'note' }, '行の ✓ で比較に追加'), cmpBtn, selClear);
-  const rbar = el('div', { class: 'rbar' }, countEl, el('span', { class: 'sep' }), sortBtn, colBtn, grpSel, viewSeg, urlBtn, selBox);
+  const selBox = el('div', { class: 'selbox deskonly' }, el('span', { class: 'note' }, '行の ✓ で比較に追加'), cmpBtn, selClear);
+  const ptools = phoneTools({ view, nav, menu: (close) => [
+    el('button', { type: 'button', class: 'btn', onclick: () => { close(false); sortDialog(st.sort, (s) => { st.sort = s; update({ push: true }); }); } },
+      st.sort.length ? `並べ替え：${sortText(st.sort)}` : '並べ替え（複数の項目で並べる）'),
+    menuSeg('表示', [['list', '一覧'], ['table', '表']], st.view, (v) => { st.view = v; update({ push: true }); close(false); }),
+    menuSeg('グループ', [['', 'なし'], ['ch', 'キャラ別'], ['cat', '技分類別']], st.grp || '', (v) => { st.grp = v || null; grpSel.value = v; update({ push: true }); close(false); }),
+    st.view === 'table' ? el('button', { type: 'button', class: 'btn', onclick: () => { close(false); columnsDialog(st, st.q, (c) => { Object.assign(st, c); update({ push: true }); }); } }, `表の列を選ぶ（${PRESETS[st.pre] ? PRESETS[st.pre].label : 'カスタム'}）`) : null,
+    el('button', { type: 'button', class: 'btn', onclick: (e) => { close(false); openExamples(menuAnchor(e)); } }, '検索例から選ぶ'),
+  ] });
+  const menuAnchor = () => ptools.node.lastElementChild;
+  const rbar = el('div', { class: 'rbar' }, countEl, el('span', { class: 'sep' }), sortBtn, colBtn, grpSel, urlBtn, selBox, ptools.node);
   const infoHost = el('div', { class: 'row' });
   const results = el('section', { class: 'results', 'aria-label': '検索結果' }, rbar, infoHost, view.root);
 
@@ -157,7 +164,7 @@ export function renderSearch(main, urlSt, nav) {
     rangeBox('guard', 'ガード硬直差', true, state, applyQuick));
   const applied = el('div', { class: 'applied', 'aria-label': '適用中の条件' });
   const sbar = el('div', { class: 'sbar', role: 'search' },
-    el('div', { class: 'line' }, qWrap, chBtn, catBtn, ranges, advBtn, exBtn),
+    el('div', { class: 'line' }, qWrap, el('div', { class: 'qbtns' }, chBtn, catBtn, advBtn), ranges, exBtn),
     applied);
 
   // ---------- detailed panel (side panel on PC, full-screen sheet on tablets / phones) ----------
@@ -181,7 +188,7 @@ export function renderSearch(main, urlSt, nav) {
     el('footer', {}, el('button', { type: 'button', class: 'btn', onclick: () => clearAll() }, '全解除'), seeBtn));
   const page = el('div', { class: 'searchpage' }, panel, results);
 
-  main.append(el('h1', { class: 'sr' }, '全技横断検索'), sbar, page);
+  main.append(el('h1', { class: 'sr' }, '全技横断検索'), sbar, page, el('div', { class: 'actspace phoneonly', 'aria-hidden': 'true' }));
   const editor = buildQueryEditor(qbHost, st.q, (structural) => {
     if (structural) editor.setRoot(st.q);
     syncQuickFromQuery();
@@ -270,12 +277,24 @@ export function renderSearch(main, urlSt, nav) {
     catBtn.classList.toggle('on', cat.size > 0);
     const quick = readQuick(st.q);
     const extra = countConds(st.q) - ['text', 'ch', 'cat', 'startup', 'guard'].filter((k) => quick[k]).length - (quick.text ? 1 : 0);
-    clear(advBtn).append(state.advOpen ? '詳細条件を閉じる' : '詳細条件');
-    if (extra > 0) advBtn.append(el('span', { class: 'cnt', 'aria-label': `ほかに${extra}件` }, String(extra)));
-    clear(sheetChips).append(el('span', { class: 'label' }, 'キャラクター・技分類'),
-      el('div', { class: 'row' },
-        el('button', { type: 'button', class: 'btn caret', onclick: (e) => pickChars(e.currentTarget) }, chBtn.textContent),
-        el('button', { type: 'button', class: 'btn caret', onclick: (e) => catPop(e.currentTarget) }, catBtn.textContent)));
+    if (isPhone()) {
+      const all = countConds(st.q);
+      clear(advBtn).append('絞り込み');
+      if (all > 0) advBtn.append(el('span', { class: 'cnt', 'aria-label': `条件${all}件` }, String(all)));
+      advBtn.classList.toggle('on', all > 0);
+    } else {
+      clear(advBtn).append(state.advOpen ? '詳細条件を閉じる' : '詳細条件');
+      if (extra > 0) advBtn.append(el('span', { class: 'cnt', 'aria-label': `ほかに${extra}件` }, String(extra)));
+    }
+    const catChips = el('div', { class: 'chips', role: 'group', 'aria-label': '技分類（複数可）' }, CATEGORIES.map((c) => chip(c === 'スーパーアーツ' ? 'SA' : c, cat.has(c), () => {
+      if (cat.has(c)) cat.delete(c); else cat.add(c);
+      applyQuick('cat', cat.size ? { field: 'cat', op: 'any', vals: [...cat] } : null);
+      drawBarButtons();
+      sheetChips.querySelectorAll('.chips .chip')[CATEGORIES.indexOf(c)]?.focus();
+    }, { title: c })));
+    clear(sheetChips).append(el('span', { class: 'label' }, 'キャラクター'),
+      el('div', { class: 'row' }, el('button', { type: 'button', class: 'btn caret', onclick: (e) => pickChars(e.currentTarget) }, chBtn.textContent)),
+      el('span', { class: 'label' }, '技分類（複数可）'), catChips);
   }
 
   function syncQuickFromQuery() {
@@ -370,6 +389,7 @@ export function renderSearch(main, urlSt, nav) {
     drawApplied();
     drawBarButtons();
     refreshSel();
+    ptools.refresh();
     App.perf.lastSearch = performance.now() - t0;
     setBarHeight();
     if (push) pushUrl(); else replaceUrl();

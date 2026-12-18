@@ -628,3 +628,86 @@ body.noscroll { overflow: hidden; }
 .qb .adv summary::-webkit-details-marker { display: none; }
 .qb .adv summary::before { content: '▸ '; }
 .qb .adv[open] > summary::before { content: '▾ '; }
+
+/* ---------- phone list v2: key numbers in aligned columns ---------- */
+.lhead { position: sticky; top: calc(var(--top-h) + var(--bar-h)); z-index: 15; display: grid; align-items: end;
+  grid-template-columns: minmax(0, 1fr) repeat(var(--n), 54px); gap: 0; padding: 0 4px 0 12px; min-height: 40px;
+  background: var(--panel2); border: 1px solid var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; }
+.lhead.selecting { grid-template-columns: 40px minmax(0, 1fr) repeat(var(--n), 54px); padding-left: 0; }
+.lhead .lname { align-self: center; font-size: 12px; color: var(--muted); font-weight: 700; }
+.lhead .lsel { align-self: center; text-align: center; font-size: 12px; color: var(--muted); }
+.lhead .lk { all: unset; box-sizing: border-box; min-height: 44px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 700; color: var(--muted); text-align: center; line-height: 1.15; cursor: pointer; padding: 2px; }
+.lhead .lk.q { color: var(--accent); }
+.lhead .lk.sorted { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+.lhead .lk .arrow { font-size: 10px; color: var(--accent); }
+.lhead .lk:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mlist.v2 { border-radius: 0 0 8px 8px; }
+.mlist.v2 li { height: 60px; display: block; }
+.mlist.v2 li.grp { height: 36px; display: flex; align-items: center; }
+.mlist.v2 li.spacer { height: auto; }
+.mlist.v2 .main { all: unset; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) repeat(var(--n), 54px); align-items: center;
+  width: 100%; height: 100%; padding: 0 4px 0 12px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mlist.v2.selecting .main { grid-template-columns: 40px minmax(0, 1fr) repeat(var(--n), 54px); padding-left: 0; }
+.mlist.v2 .main:active { background: var(--row-hover); }
+.mlist.v2 .main:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.mlist.v2 .lsel { display: flex; align-items: center; justify-content: center; height: 100%; }
+.mlist.v2 .lsel input { width: 22px; height: 22px; margin: 0; accent-color: var(--accent); }
+.mlist.v2 .lname { min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 1px; padding-right: 6px; }
+.mlist.v2 .lname .ch { font-size: 11px; color: var(--muted); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mlist.v2 .lname .nm { font-size: 14px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.mlist.v2 .lv { text-align: center; font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; overflow: hidden; }
+.mlist.v2 .lv.long { font-size: 12px; font-weight: 600; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-all; }
+.mlist.v2 .lv.q { background: var(--accent-bg); align-self: stretch; display: flex; align-items: center; justify-content: center; }
+.mlist.v2 .lv.q.long { display: flex; }
+.mlist.v2 .lv .ann, .mlist.v2 .lv small { font-size: 10px; }
+
+/* ---------- phones: thumb bar, compact result bar, menu ---------- */
+.qbtns { display: contents; }
+.actspace { display: none; }
+.vmenu { display: grid; gap: 10px; }
+.vmenu > .btn { justify-content: flex-start; text-align: left; }
+.mrow { display: grid; gap: 4px; }
+.mrow .seg { width: 100%; }
+.ptools { display: none; }
+.btn.on { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+@media (max-width: 760px) {
+  /* Search conditions and character switching sit right above the page tabs, within reach of the thumb. */
+  .qbtns { display: flex; gap: 8px; position: fixed; z-index: 44; left: 0; right: 0;
+    bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); padding: 8px 12px; background: var(--panel);
+    border-top: 1px solid var(--line); box-shadow: 0 -4px 12px rgba(0, 0, 0, .12); }
+  .qbtns > .btn { flex: 1 1 0; min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; justify-content: center; }
+  .qbtns > .btn.grow { flex: 1.4 1 0; font-weight: 700; }
+  .charbar .nb { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--muted); }
+  .charbar > .btn { gap: 2px; }
+  .actspace { display: block; height: 64px; }
+  .sbar .line > .qbtns > .btn { flex: 1 1 0; }
+  /* Applied conditions: one line that scrolls sideways. */
+  .applied { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .applied::-webkit-scrollbar { display: none; }
+  .applied .tag, .applied .btn { flex: none; }
+  /* Result bar: count + 選択・比較・表示 on one line. */
+  .rbar { flex-wrap: nowrap; margin: 0 -12px; padding: 6px 12px; }
+  .ptools { display: flex; gap: 6px; margin-left: auto; }
+  .ptools .btn { padding: 0 12px; }
+  /* The move list uses the full screen width. */
+  .rview { margin: 0 -12px; }
+  .lhead { border-radius: 0; border-left: 0; border-right: 0; }
+  .mlist.v2 { border-radius: 0; border-left: 0; border-right: 0; }
+  .charhead { margin-bottom: 8px; gap: 6px 12px; }
+  .charmeta { font-size: 13px; gap: 2px 12px; }
+  .cattabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px;
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
+  .cattabs::-webkit-scrollbar { display: none; }
+  .cattabs .chip { flex: none; }
+}
+@media (min-width: 390px) and (max-width: 760px) {
+  .lhead, .mlist.v2 .main { grid-template-columns: minmax(0, 1fr) repeat(var(--n), 50px); }
+  .lhead.selecting, .mlist.v2.selecting .main { grid-template-columns: 40px minmax(0, 1fr) repeat(var(--n), 50px); }
+}
+/* Detail: previous / next move, at the bottom where the thumb is. */
+.dstep { display: flex; align-items: center; gap: 8px; padding: 8px 16px calc(8px + env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: var(--panel); }
+.dstep .btn { flex: 1; justify-content: center; }
+.dstep .pos { flex: none; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; min-width: 4.5em; text-align: center; }
+@media (max-width: 760px) { .dstep .btn { min-height: 48px; } .dstep { padding-left: 12px; padding-right: 12px; } }
+dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
