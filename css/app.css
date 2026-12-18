@@ -588,9 +588,9 @@ body.noscroll { overflow: hidden; }
 @media (max-width: 760px) {
   .step { padding: 10px 12px; gap: 8px; }
   .step h2 { font-size: 15px; }
-  .step .cats { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .step .cats::-webkit-scrollbar { display: none; }
-  .step .cats .chip { flex: none; }
+  /* All categories stay visible: wrap onto a second line rather than hide off the edge. */
+  .step .cats { flex-wrap: wrap; }
+  .premise .arrow { display: none; }
 }
 @media (max-width: 760px) {
   /* Segmented choices stay on one line and share the width evenly. */
