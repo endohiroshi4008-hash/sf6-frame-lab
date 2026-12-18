@@ -153,7 +153,6 @@ export function renderCompare(main, urlSt, nav) {
       // Many moves: one row per move, sortable, no 32-column sideways table.
       const sorted = sortMoves(moves, st.sort, { charOrder: App.charOrder });
       const statsOf = Object.fromEntries(fields.map((k) => [k, stats(k, moves)]));
-      const shown = isPhone() ? fields.filter((k) => NUMERIC.has(k)).slice(0, 4) : fields;
       const th = (k) => {
         const si = st.sort.findIndex((s) => s.field === k);
         const s = si >= 0 ? st.sort[si] : null;
@@ -163,17 +162,30 @@ export function renderCompare(main, urlSt, nav) {
             refresh(true);
           } }, headLabel(k), s ? el('span', { class: 'arrow' }, s.dir === 'desc' ? '▼' : '▲') : null));
       };
-      const table = el('table', { class: 'grid cmplist' },
-        el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '技'), shown.map(th), el('th', { scope: 'col' }, el('span', { class: 'sr' }, '操作')))),
-        el('tbody', {}, sorted.map((m) => el('tr', { class: m === baseM ? 'selrow' : '' },
-          el('td', {}, el('div', { class: 'note' }, charName(m.ch), m === baseM ? '（基準）' : ''), el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name)),
-          shown.map((k) => el('td', { class: NUMERIC.has(k) ? 'r' : '' }, valueCell(k, m, statsOf[k], baseM))),
-          el('td', {}, el('div', { class: 'cmpbtns' },
-            m === baseM ? null : el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.base = m.id; refresh(true); } }, '基準'),
-            el('button', { type: 'button', class: 'btn sm quiet', 'aria-label': `${charName(m.ch)} ${m.name}を外す`, onclick: () => { st.ids = st.ids.filter((x) => x !== m.id); if (st.base === m.id) st.base = st.ids[0] || null; refresh(true); } }, '外す')))))));
-      out.append(el('p', { class: 'note' }, `${moves.length}件あるため、1行に1技の一覧で表示しています。見出しを押すと並べ替えます。`
-        + (isPhone() ? '（スマホでは数値の項目を4つまで表示しています）' : '')),
-      el('div', { class: 'tw' + (isPhone() ? ' scroll' : '') }, table));
+      const removeBtn = (m, text) => el('button', { type: 'button', class: 'btn sm quiet', 'aria-label': `${charName(m.ch)} ${m.name}を外す`, onclick: () => { st.ids = st.ids.filter((x) => x !== m.id); if (st.base === m.id) st.base = st.ids[0] || null; refresh(true); } }, text);
+      const baseBtn = (m) => m === baseM ? null : el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.base = m.id; refresh(true); } }, '基準にする');
+      if (isPhone()) {
+        // Phones: one card per move with every chosen item, sorted with a select instead of narrow column headers.
+        const cur = st.sort[0];
+        const sortSel = el('select', { 'aria-label': '並べ替える項目', onchange: () => { st.sort = sortSel.value ? [{ field: sortSel.value, dir: cur && cur.field === sortSel.value ? cur.dir : 'asc' }] : []; refresh(true); } },
+          el('option', { value: '' }, '並べ替えなし（追加順）'), fields.filter((k) => NUMERIC.has(k)).map((k) => el('option', { value: k, selected: cur && cur.field === k }, FIELD[k].label)));
+        const dirBtn = cur ? el('button', { type: 'button', class: 'btn sm', 'aria-label': cur.dir === 'desc' ? '大きい順（押すと小さい順）' : '小さい順（押すと大きい順）',
+          onclick: () => { st.sort = [{ field: cur.field, dir: cur.dir === 'desc' ? 'asc' : 'desc' }]; refresh(true); } }, cur.dir === 'desc' ? '大きい順 ▼' : '小さい順 ▲') : null;
+        out.append(el('div', { class: 'row cmpsort' }, sortSel, dirBtn),
+          el('ul', { class: 'cmpcards', 'aria-label': '比較中の技' }, sorted.map((m) => el('li', { class: m === baseM ? 'base' : '' },
+            el('div', { class: 'hd' }, el('span', { class: 'ch' }, charName(m.ch), m === baseM ? '（基準）' : ''),
+              el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name)),
+            el('dl', { class: 'kv' }, fields.map((k) => el('div', { class: NUMERIC.has(k) ? 'n' : 'w' }, el('dt', {}, headLabel(k)), el('dd', {}, valueCell(k, m, statsOf[k], baseM))))),
+            el('div', { class: 'cmpbtns' }, baseBtn(m), removeBtn(m, '外す'))))));
+      } else {
+        const table = el('table', { class: 'grid cmplist' },
+          el('thead', {}, el('tr', {}, el('th', { scope: 'col' }, '技'), fields.map(th), el('th', { scope: 'col' }, el('span', { class: 'sr' }, '操作')))),
+          el('tbody', {}, sorted.map((m) => el('tr', { class: m === baseM ? 'selrow' : '' },
+            el('td', {}, el('div', { class: 'note' }, charName(m.ch), m === baseM ? '（基準）' : ''), el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name)),
+            fields.map((k) => el('td', { class: NUMERIC.has(k) ? 'r' : '' }, valueCell(k, m, statsOf[k], baseM))),
+            el('td', {}, el('div', { class: 'cmpbtns' }, m === baseM ? null : el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.base = m.id; refresh(true); } }, '基準'), removeBtn(m, '外す')))))));
+        out.append(el('p', { class: 'note' }, `${moves.length}件あるため、1行に1技の一覧で表示しています。見出しを押すと並べ替えます。`), el('div', { class: 'tw' }, table));
+      }
     }
     out.append(el('p', { class: 'note' }, '「最大」「最小」は比較中の技の中での値の大小で、性能の良し悪しではありません。（ ）内は基準の技との差です。※付き・範囲・空欄・D などは比べていません。'));
   }
@@ -182,8 +194,9 @@ export function renderCompare(main, urlSt, nav) {
 
   main.append(
     el('div', { class: 'pagehead' }, el('h1', {}, '技の比較'), countEl, el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー')),
-    el('section', { class: 'cmpadd', 'aria-label': '技を追加' },
-      el('div', { class: 'row' }, q, chSel, catSel), resNote, bulk, res),
+    el('details', { class: 'addbox', open: !isPhone() || st.ids.length === 0 }, el('summary', {}, '＋ 技を探して追加'),
+      el('section', { class: 'cmpadd', 'aria-label': '技を追加' },
+        el('div', { class: 'row' }, q, chSel, catSel), resNote, bulk, res)),
     el('section', { 'aria-label': '比較中の技' }, selBox),
     el('details', { class: 'more' }, el('summary', {}, '比較する項目を選ぶ'), fieldBox),
     out);

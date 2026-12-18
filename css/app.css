@@ -555,3 +555,21 @@ body.noscroll { overflow: hidden; }
   .grid thead th { top: 0; }
 }
 .facts, .cmpadd, .addres, .step, .calcin, .calcin .fld, .result, .prose, .qb .adv .advbody, .mplist { grid-template-columns: minmax(0, 1fr); }
+
+/* Compare: foldable add area, phone cards */
+.addbox { margin-bottom: 12px; }
+.addbox > summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 700; color: var(--accent); list-style: none; }
+.addbox > summary::-webkit-details-marker { display: none; }
+.addbox[open] > summary { margin-bottom: 8px; }
+.cmpsort { margin-bottom: 8px; flex-wrap: nowrap; }
+.cmpsort select { flex: 1 1 auto; min-width: 0; }
+.cmpcards { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.cmpcards > li { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; }
+.cmpcards > li.base { box-shadow: inset 3px 0 0 var(--accent); }
+.cmpcards .hd .ch { display: block; font-size: 12px; color: var(--muted); }
+.cmpcards .hd .mv { font-weight: 700; font-size: 15px; text-align: left; }
+.cmpcards .kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; margin: 8px 0 0; }
+.cmpcards .kv > div { min-width: 0; }
+.cmpcards .kv > .w { grid-column: 1 / -1; }
+.cmpcards .kv dt { font-size: 11px; color: var(--muted); }
+.cmpcards .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
