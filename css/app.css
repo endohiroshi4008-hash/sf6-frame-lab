@@ -591,3 +591,8 @@ body.noscroll { overflow: hidden; }
   .step .cats::-webkit-scrollbar { display: none; }
   .step .cats .chip { flex: none; }
 }
+@media (max-width: 760px) {
+  /* Segmented choices stay on one line and share the width evenly. */
+  .seg { display: flex; flex-wrap: nowrap; max-width: 100%; }
+  .seg > button, .seg > [role=tab] { flex: 1 1 auto; min-width: 0; padding: 0 6px; white-space: nowrap; font-size: 14px; }
+}
