@@ -59,12 +59,13 @@ docs/               説明書一式
 - `docs/FEATURES.md` 実装済み機能・未実装機能と理由・データ不足による制約
 - `docs/MAINTENANCE.md` 保守・拡張情報
 - `docs/VERIFICATION.md` 検証報告書
+- `docs/REDESIGN.md` UI・UX改修の報告書（前後の画面写真、確認した画面幅、既知の制約）
 
 ## テスト
 
 ```
 npm install          # jsdom（テスト専用）を入れる
-npm test             # JSのテスト 35件
+npm test             # JSのテスト 46件
 python3 -m unittest discover -s tests -p 'test_*.py'   # Pythonのテスト 8件
 python3 -I tools/verify_data.py <取得データのフォルダ> data   # 公式表記との照合
 ```
