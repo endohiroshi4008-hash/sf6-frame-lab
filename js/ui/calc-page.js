@@ -113,7 +113,15 @@ export function renderCalc(main, urlSt, nav) {
       ];
       drawResult = () => clear(resultHost).append(okiResult());
     }
-    body.append(el('div', { class: 'calcgrid' }, el('section', { class: 'calcin', 'aria-label': '入力' }, inputs), el('section', { 'aria-label': '結果' }, resultHost)));
+    // Phones: the conclusion stays in sight above the inputs; a tap jumps to the full result.
+    const peek = el('button', { type: 'button', class: 'calcpeek phoneonly', 'aria-label': '結果へ移動', onclick: () => resultHost.scrollIntoView({ block: 'start' }) });
+    body.append(peek, el('div', { class: 'calcgrid' }, el('section', { class: 'calcin', 'aria-label': '入力' }, inputs), el('section', { 'aria-label': '結果' }, resultHost)));
+    const inner = drawResult;
+    drawResult = () => {
+      inner();
+      const v = resultHost.querySelector('.verdict');
+      clear(peek).append(el('span', { class: 'pv ' + (v ? v.className.replace('verdict', '') : '') }, v ? v.textContent : ''), el('span', { class: 'go' }, '結果 ↓'));
+    };
     drawResult();
     save(push);
   }
