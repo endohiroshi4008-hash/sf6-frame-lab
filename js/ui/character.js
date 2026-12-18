@@ -77,7 +77,7 @@ export function renderCharacter(main, arg, urlSt, nav) {
   const onText = debounce(() => { st.text = tInput.value; update(false); }, 150);
   tInput.addEventListener('input', onText);
 
-  const view = createResultView({ onOpen: (id) => openDetail(id, nav), onSort: (key, add) => { st.sort = cycleSort(st.sort, key, add); update(true); }, label: `${c.name}の技` });
+  const view = createResultView({ showChar: false, onOpen: (id) => openDetail(id, nav), onSort: (key, add) => { st.sort = cycleSort(st.sort, key, add); update(true); }, label: `${c.name}の技` });
   view.onResize = () => update(false);
   const countEl = el('div', { class: 'count', role: 'status', 'aria-live': 'polite' });
   const sortBtn = el('button', { type: 'button', class: 'btn sm', onclick: () => sortDialog(st.sort, (s) => { st.sort = s; update(true); }) });

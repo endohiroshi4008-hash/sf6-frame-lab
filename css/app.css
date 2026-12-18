@@ -543,3 +543,13 @@ body.noscroll { overflow: hidden; }
 .fpanel .quickonly .sect > input { width: 100%; }
 .qb .vals { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .qb .vn { display: inline-flex; align-items: center; gap: 4px; flex: none; }
+@media (max-width: 760px) {
+  .cattabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -12px; padding: 0 12px; }
+  .cattabs::-webkit-scrollbar { display: none; }
+  .cattabs .chip { flex: none; }
+}
+/* Phones held sideways: little height, so the top bar scrolls away with the page. */
+@media (max-height: 500px) and (orientation: landscape) {
+  .top, .rbar { position: static; }
+  .grid thead th { top: 0; }
+}

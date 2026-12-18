@@ -19,7 +19,7 @@ export function toRows(groups) {
   return out;
 }
 
-export function createResultView({ onOpen, onSort, selectable = true, label = '検索結果' }) {
+export function createResultView({ onOpen, onSort, selectable = true, showChar = true, label = '検索結果' }) {
   const root = el('div', { class: 'rview' });
   let st = { rows: [], cols: [], sorts: [], qcols: [], rank: false, mode: 'table', empty: null, stats: [] };
   let offs = [0]; // offs[i] = top of item i
@@ -45,7 +45,7 @@ export function createResultView({ onOpen, onSort, selectable = true, label = '�
   // ---------- layout ----------
   function stickyWidths() {
     const phone = isPhone();
-    return { sel: selectable ? 40 : 0, rank: st.rank ? 44 : 0, ch: phone ? 64 : 88, name: phone ? 132 : 210 };
+    return { sel: selectable ? 40 : 0, rank: st.rank ? 44 : 0, ch: showChar ? (phone ? 64 : 88) : 0, name: phone ? 132 : 210 };
   }
 
   function build() {
@@ -76,7 +76,8 @@ export function createResultView({ onOpen, onSort, selectable = true, label = '�
     const lead = [];
     if (sw.sel) lead.push('sel');
     if (sw.rank) lead.push('rank');
-    lead.push('ch', 'name');
+    if (sw.ch) lead.push('ch');
+    lead.push('name');
     for (const k of [...lead, ...st.cols]) colgroup.append(el('col', { style: { width: widths[k] + 'px' } }));
     if (scrollMode) table.style.width = [...lead, ...st.cols].reduce((s, k) => s + widths[k], 0) + 'px';
     // Sticky left offsets
@@ -204,7 +205,7 @@ export function createResultView({ onOpen, onSort, selectable = true, label = '�
     }
     return el('li', { class: sel ? 'selrow' : '' },
       el('button', { type: 'button', class: 'main', dataset: { open: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}（詳細を開く）` },
-        el('span', { class: 'l1' }, st.rank ? el('span', { class: 'rk' }, `${st._ranks.get(m)}.`) : null, el('span', { class: 'ch' }, charName(m.ch)), el('span', { class: 'nm' }, m.name)),
+        el('span', { class: 'l1' }, st.rank ? el('span', { class: 'rk' }, `${st._ranks.get(m)}.`) : null, showChar ? el('span', { class: 'ch' }, charName(m.ch)) : null, el('span', { class: 'nm' }, m.name)),
         stats),
       selectable ? el('label', { class: 'sel', title: '比較に追加' }, el('input', { type: 'checkbox', checked: sel, dataset: { id: m.id }, 'aria-label': `${charName(m.ch)} ${m.name}を比較に追加` })) : el('span'));
   }
