@@ -216,7 +216,7 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
   function buildList() {
     const ks = listStats();
     st._lks = ks;
-    const head = el('div', { class: 'lhead' + (selecting ? ' selecting' : ''), style: { '--n': String(ks.length) } },
+    const head = el('div', { class: 'lhead' + (selecting ? ' selecting' : '') },
       selecting ? el('span', { class: 'lsel' }, el('span', { class: 'sr' }, '選択'), '✓') : null,
       el('span', { class: 'lname' }, showChar ? 'キャラ・技名' : '技名'),
       ks.map((k) => {
@@ -228,7 +228,9 @@ export function createResultView({ onOpen, onSort, selectable = true, showChar =
         b.addEventListener('click', () => onSort && onSort(k, false));
         return b;
       }));
-    list = el('ul', { class: 'mlist v2' + (selecting ? ' selecting' : ''), 'aria-label': label, style: { '--n': String(ks.length) } });
+    list = el('ul', { class: 'mlist v2' + (selecting ? ' selecting' : ''), 'aria-label': label });
+    head.style.setProperty('--n', String(ks.length));
+    list.style.setProperty('--n', String(ks.length));
     root.append(head, list);
     renderList(true);
   }
