@@ -601,3 +601,12 @@ body.noscroll { overflow: hidden; }
 .mvgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 2px 12px; margin: 4px 0 8px; }
 .mvgrid > span { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 36px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .mvgrid .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+/* detail panel on phones: fill the screen exactly (100vw can include a scrollbar) and keep the actions to one row */
+@media (max-width: 760px) {
+  dialog.detail { inset: 0; width: auto; max-width: none; }
+  .dactions { flex-wrap: nowrap; overflow-x: auto; padding: 8px 12px; scrollbar-width: thin; }
+  .dactions > * { flex: 0 0 auto; white-space: nowrap; }
+  .dactions .btn.sm { min-height: 44px; padding: 0 12px; }
+  .dactions a { display: inline-flex; align-items: center; min-height: 44px; }
+  .dlg > header, .dlg > .body { padding-left: 12px; padding-right: 12px; }
+}
