@@ -458,20 +458,21 @@ table.kv small { color: var(--faint); font-weight: 400; display: block; }
   .foot { padding-bottom: calc(16px + var(--nav-h) + env(safe-area-inset-bottom)); }
   h1 { font-size: 20px; }
   .btn { min-height: 44px; }
-  .btn.sm { min-height: 36px; }
-  .chip { min-height: 40px; }
+  .btn.sm { min-height: 44px; }
+  .chip { min-height: 44px; }
+  .rbar select { min-height: 44px; font-size: 16px; }
   input[type=text], input[type=search], select { min-height: 44px; font-size: 16px; }
   .qtext { flex-basis: 100%; max-width: none; }
   .qtext input { min-height: 44px; }
   .rng { min-height: 48px; }
-  .rng input { min-height: 40px; font-size: 16px; }
-  .rng .pm { min-height: 40px; width: 40px; }
+  .rng input { min-height: 44px; font-size: 16px; }
+  .rng .pm { min-height: 44px; width: 44px; }
   .rbar { gap: 6px; }
   .rbar .count b { font-size: 18px; }
   .rbar .sep { display: none; }
   .rbar .selbox { margin-left: 0; }
-  .tag { min-height: 36px; }
-  .tag button { width: 34px; height: 34px; }
+  .tag { min-height: 44px; }
+  .tag button { width: 44px; height: 44px; }
   .pop { position: fixed; left: 0 !important; right: 0; bottom: 0; top: auto !important; max-width: none; max-height: 82vh; border-radius: 12px 12px 0 0; padding: 12px 12px calc(12px + env(safe-area-inset-bottom)); }
   dialog { max-width: 100vw; }
   dialog.sheet { margin: auto 0 0; width: 100vw; border-radius: 12px 12px 0 0; border-width: 1px 0 0; }
