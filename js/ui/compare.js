@@ -151,7 +151,7 @@ export function renderCompare(main, urlSt, nav) {
           el('div', { class: 'ch' }, charName(m.ch)),
           el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name),
           el('div', { class: 'cmpbtns' },
-            m === baseM ? el('span', { class: 'note' }, '基準') : el('button', { type: 'button', class: 'btn sm quiet', onclick: () => { st.base = m.id; refresh(true); } }, '基準にする'),
+            m === baseM ? el('span', { class: 'note' }, '基準') : el('button', { type: 'button', class: 'btn sm quiet', 'aria-label': `${m.name}を基準にする`, onclick: () => { st.base = m.id; refresh(true); } }, isPhone() ? '基準に' : '基準にする'),
             el('button', { type: 'button', class: 'btn sm quiet', 'aria-label': `${m.name}を外す`, onclick: () => { st.ids = st.ids.filter((x) => x !== m.id); if (st.base === m.id) st.base = st.ids[0] || null; refresh(true); } }, '外す')))));
       const body = fields.map((k) => {
         const s = stats(k, moves);

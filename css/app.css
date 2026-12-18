@@ -737,3 +737,9 @@ dialog.detail .dlg > .body { flex: 1 1 auto; min-height: 0; }
 .mlist.v2 .lv .mm2.min { color: var(--min); }
 .mlist.v2 .lv .diff { color: var(--muted); }
 .basesel { display: grid; gap: 4px; margin: 8px 0; }
+@media (max-width: 760px) {
+  .cmpcols thead th .mv { white-space: normal; overflow: visible; text-overflow: clip; display: block; -webkit-line-clamp: unset; font-size: 13px; line-height: 1.3; }
+  .cmpcols thead th { vertical-align: top; padding: 8px 6px; }
+  .cmpcols .cmpbtns { display: flex; flex-wrap: wrap; gap: 0 2px; }
+  .cmpcols .cmpbtns .btn { padding: 0 6px; }
+}
