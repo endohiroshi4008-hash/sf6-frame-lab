@@ -121,21 +121,25 @@ export function renderPunish(main, urlSt, nav) {
     out.append(el('div', { class: 'rbar' },
       el('div', { class: 'count', role: 'status' }, el('b', {}, String(list.length)), `件（${charName(st.me)}）`),
       seg([['normal', `${isPhone() ? '通常状態' : '通常状態から出せる技'}（${normal.length}）`], ['all', `${isPhone() ? 'すべて' : 'すべての候補'}（${all.length}）`]], st.use, (v) => { st.use = v; calc(true); }, '候補の範囲'),
-      el('button', { type: 'button', class: 'btn sm quiet', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー')));
+      el('button', { type: 'button', class: 'btn sm quiet deskonly', onclick: (e) => copyUrl(e.currentTarget) }, 'URLをコピー')));
     if (st.use === 'normal' && hidden) {
-      out.append(el('p', { class: 'note' }, `ジャンプ中・派生・パリィ中などでしか出せない技 ${hidden}件を除いています（${Object.entries(byUse).map(([k, v]) => `${USAGE_SHORT[k]} ${v}`).join('・')}）。出し方はコマンド表記から判定しており、判定できないものは「未判定」として残しています。`));
+      const why = `ジャンプ中・派生・パリィ中などでしか出せない技 ${hidden}件を除いています（${Object.entries(byUse).map(([k, v]) => `${USAGE_SHORT[k]} ${v}`).join('・')}）。出し方はコマンド表記から判定しており、判定できないものは「未判定」として残しています。`;
+      out.append(isPhone() ? el('details', { class: 'more note' }, el('summary', {}, `通常状態で出せない技 ${hidden}件を除外中`), el('p', {}, why)) : el('p', { class: 'note' }, why));
     }
     if (!list.length) {
       out.append(el('div', { class: 'empty' }, el('strong', {}, `発生${-adv}F以下の技はありません`), el('p', {}, '技分類や※付きの扱いを変えると見つかる場合があります。')));
     } else if (isPhone()) {
-      out.append(el('ul', { class: 'mlist' }, list.map((x) => el('li', {},
-        el('button', { type: 'button', class: 'main', onclick: () => openDetail(x.move.id, nav) },
-          el('span', { class: 'l1' }, el('span', { class: 'nm' }, x.move.name), el('span', { class: 'use ' + x.use, title: USAGE[x.use] }, USAGE_SHORT[x.use])),
-          el('span', { class: 'l2' },
-            el('span', { class: 'st' }, el('i', {}, '発生'), String(x.startup)),
-            el('span', { class: 'st q' }, el('i', {}, '余裕'), `${x.spare}F`),
-            el('span', { class: 'st' }, el('i', {}, 'ダメージ'), renderCell('damage', x.move)))),
-        el('span')))));
+      // Same aligned columns as the other move lists: name, then 発生・余裕F・ダメージ.
+      const head = el('div', { class: 'lhead' }, el('span', { class: 'lname' }, '技名'),
+        ['発生', '余裕F', 'ダメージ'].map((t, i) => el('span', { class: 'lk' + (i === 1 ? ' q' : '') + (t.length > 3 ? ' small' : '') }, t)));
+      const ul = el('ul', { class: 'mlist v2' }, list.map((x) => el('li', {},
+        el('button', { type: 'button', class: 'main', 'aria-label': `${x.move.name}（詳細を開く）`, onclick: () => openDetail(x.move.id, nav) },
+          el('span', { class: 'lname' }, el('span', { class: 'nm' }, x.move.name), x.use !== 'normal' ? el('span', { class: 'ch' }, USAGE_SHORT[x.use]) : null),
+          el('span', { class: 'lv' }, renderCell('startup', x.move)),
+          el('span', { class: 'lv q' }, `${x.spare}F`),
+          el('span', { class: 'lv' + (renderCell('damage', x.move).textContent.length > 4 ? ' long' : '') }, renderCell('damage', x.move))))));
+      for (const x of [head, ul]) x.style.setProperty('--n', '3');
+      out.append(el('div', { class: 'rview' }, head, ul));
     } else {
       out.append(el('div', { class: 'tw' }, el('table', { class: 'grid' },
         el('colgroup', {}, ['26%', '9%', '9%', '12%', '12%', '16%', '16%'].map((w) => el('col', { style: { width: w } }))),
