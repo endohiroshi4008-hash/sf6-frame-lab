@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>表示確認用ビューア（開発用）</title>
+<style>
+  html, body { margin: 0; background: #2a2a2a; color: #eee; font: 12px/1.4 system-ui, sans-serif; }
+  .wrap { display: flex; gap: 12px; padding: 6px; align-items: flex-start; }
+  .wrap.full { padding: 0; }
+  figure { margin: 0; }
+  figcaption { padding: 2px 0 4px; white-space: nowrap; }
+  figcaption b.ng { color: #ff8a8a; }
+  .box { overflow: hidden; background: #000; }
+  iframe { border: 0; display: block; transform-origin: 0 0; background: #fff; }
+</style>
+</head>
+<body>
+<!-- Development helper for checking the site at several screen sizes in one browser window.
+     #f=360x800,390x844&u=<app route>&base=<path to index.html>&theme=light|dark&a=<JSON actions>&scale=0.8
+     It is not linked from the site. -->
+<div class="wrap" id="wrap" aria-hidden="true"></div>
+<p id="sum" role="status"></p>
+<script>
+const P = new URLSearchParams(location.hash.slice(1));
+const frames = (P.get('f') || 'full').split(',');
+const base = P.get('base') || '../index.html';
+const route = P.get('u') || '#/search';
+const theme = P.get('theme');
+const acts = JSON.parse(P.get('a') || '[]');
+const scale = Number(P.get('scale') || 1);
+if (theme) try { localStorage.setItem('sf6lab.theme', theme); } catch {}
+const wrap = document.getElementById('wrap');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [];
+
+async function waitReady(w, ms = 6000) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < ms) {
+    const d = w.document;
+    if (d && d.querySelector('#main') && !/読み込み中/.test(d.querySelector('#main').textContent) && d.querySelector('#main').children.length) return true;
+    await sleep(10);
+  }
+  return false;
+}
+function find(d, a) {
+  if (a.x) return [...d.querySelectorAll(a.sel || 'button, a, [role=tab], .chip, summary')].find((e) => e.textContent.trim().startsWith(a.x));
+  const all = d.querySelectorAll(a.sel);
+  return all[a.i || 0];
+}
+async function run(w, f) {
+  const d = w.document;
+  for (const a of acts) {
+    if (a.w) { await sleep(a.w); continue; }
+    if (a.s !== undefined) { (a.sel ? d.querySelector(a.sel) : w).scrollTo(0, a.s); await sleep(120); continue; }
+    const e = find(d, a);
+    if (!e) { f.notes.push('見つからない：' + (a.x || a.sel)); continue; }
+    if (a.v !== undefined) { e.focus(); e.value = a.v; e.dispatchEvent(new w.Event('input', { bubbles: true })); e.dispatchEvent(new w.Event('change', { bubbles: true })); }
+    else if (a.key) { e.dispatchEvent(new w.KeyboardEvent('keydown', { key: a.key, bubbles: true })); }
+    else if (a.focus) e.focus();
+    else if (a.t) {
+      // Timed click: milliseconds until the result count text changes (update time).
+      const cnt = () => (d.querySelector('.count') || {}).textContent;
+      const before = cnt(); const t0 = w.performance.now();
+      e.click();
+      while (cnt() === before && w.performance.now() - t0 < 3000) await new Promise((r) => w.setTimeout(r, 1));
+      f.notes.push(`${a.t}${Math.round(w.performance.now() - t0)}ms`);
+    }
+    else e.click();
+    await sleep(a.after || 250);
+  }
+}
+async function load(spec) {
+  const full = spec === 'full';
+  const [W, H] = full ? [innerWidth, innerHeight] : spec.split('x').map(Number);
+  const fig = document.createElement('figure');
+  const cap = document.createElement('figcaption');
+  const box = document.createElement('div');
+  box.className = 'box';
+  const sc = full ? 1 : scale;
+  box.style.width = W * sc + 'px'; box.style.height = H * sc + 'px';
+  const ifr = document.createElement('iframe');
+  ifr.style.width = W + 'px'; ifr.style.height = H + 'px';
+  if (sc !== 1) ifr.style.transform = `scale(${sc})`;
+  ifr.title = `${W}×${H}`;
+  ifr.setAttribute('aria-hidden', 'true'); ifr.tabIndex = -1;
+  box.append(ifr);
+  if (!full) fig.append(cap);
+  fig.append(box);
+  wrap.append(fig);
+  if (full) wrap.classList.add('full');
+  const f = { spec, notes: [], errors: [] };
+  ifr.src = base + route;
+  await new Promise((r) => ifr.addEventListener('load', r, { once: true }));
+  const w = ifr.contentWindow;
+  w.addEventListener('error', (e) => f.errors.push(String(e.message)));
+  w.addEventListener('unhandledrejection', (e) => f.errors.push(String(e.reason)));
+  const oe = w.console.error; w.console.error = (...x) => { f.errors.push(x.join(' ')); oe.apply(w.console, x); };
+  f.ready = await waitReady(w);
+  f.load = Math.round(w.performance.now());
+  await sleep(200);
+  await run(w, f);
+  await sleep(300);
+  const se = w.document.scrollingElement;
+  f.hscroll = se.scrollWidth - se.clientWidth;
+  const c = w.document.querySelector('.count');
+  f.count = c ? c.textContent.trim() : '';
+  f.perf = w.App ? '' : '';
+  cap.innerHTML = `${W}×${H}${sc !== 1 ? `（${Math.round(sc * 100)}%表示）` : ''}　ページ横スクロール：${f.hscroll > 0 ? `<b class="ng">あり ${f.hscroll}px</b>` : 'なし'}　エラー：${f.errors.length ? `<b class="ng">${f.errors.length}</b>` : '0'}${f.notes.length ? '　<b class="ng">' + f.notes.join(' ') + '</b>' : ''}`;
+  results.push(f);
+}
+addEventListener('hashchange', () => location.reload());
+(async () => {
+  await sleep(Number(P.get('d') || 1500));
+  for (const s of frames) await load(s);
+  document.getElementById('sum').textContent = results.map((f) => `${f.spec}: 表示${f.ready ? 'OK' : '失敗'} 横スクロール${f.hscroll}px 読込${f.load}ms エラー${f.errors.length}${f.errors.length ? '（' + f.errors.join(' / ').slice(0, 200) + '）' : ''} ${f.count} ${f.notes.join(' ')}`).join(' ｜ ');
+  if (frames[0] === 'full') document.getElementById('sum').style.cssText = 'position:fixed;left:-9999px';
+})();
+</script>
+</body>
+</html>
