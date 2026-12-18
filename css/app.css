@@ -541,3 +541,5 @@ body.noscroll { overflow: hidden; }
 .fpanel > .body, .qb .gbody, .qb .cond, .fpanel .quickonly { grid-template-columns: minmax(0, 1fr); }
 .fpanel > .body > *, .qb .group, .qb .cond { min-width: 0; }
 .fpanel .quickonly .sect > input { width: 100%; }
+.qb .vals { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.qb .vn { display: inline-flex; align-items: center; gap: 4px; flex: none; }

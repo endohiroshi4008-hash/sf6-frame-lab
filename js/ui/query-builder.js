@@ -103,11 +103,12 @@ export function buildQueryEditor(host, root, onChange) {
       } else {
         const a = intInput({ value: c.a, label: NUM_OPS[c.op].arity === 2 ? '下限' : '値', onInput: (v) => { c.a = v; changed(); } });
         a.input.classList.add('vnum');
-        row2.append(...a.parts);
+        const vals = el('span', { class: 'vals' }, el('span', { class: 'vn' }, ...a.parts));
+        row2.append(vals);
         if (NUM_OPS[c.op].arity === 2) {
           const b = intInput({ value: c.b, label: '上限', onInput: (v) => { c.b = v; changed(); } });
           b.input.classList.add('vnum');
-          row2.append(el('span', { 'aria-hidden': 'true' }, '～'), ...b.parts);
+          vals.append(el('span', { 'aria-hidden': 'true' }, '～'), el('span', { class: 'vn' }, ...b.parts));
         }
         // Rarely needed options, folded. Active ones are listed in the summary so nothing is hidden silently.
         const on = [];
