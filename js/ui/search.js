@@ -364,7 +364,7 @@ export function renderSearch(main, urlSt, nav) {
       el('p', {}, '条件を減らすか、範囲を広げてください。空欄・D・ー・文字表記・未取得の値は数値の条件に一致しません。'),
       countConds(st.q) ? el('button', { type: 'button', class: 'btn', onclick: clearAll }, '条件をすべて解除') : null);
     view.update({ rows, cols: ec.cols, sorts: st.sort, qcols: ec.q, rank: st.sort.length > 0 && !st.grp, mode, empty,
-      stats: [...new Set(['startup', 'guard', 'hit', ...extras])] });
+      stats: [...new Set(['startup', 'guard', 'hit', 'damage', ...extras])] });
     lastCount = found.length;
     clear(countEl).append(el('b', {}, found.length.toLocaleString()), ` / ${App.moves.length.toLocaleString()}件`);
     countEl.title = countConds(st.q) ? describe(st.q) : '条件なし（全技）';
