@@ -34,13 +34,21 @@ function resultBox({ verdict, tone, used, formula, extra, premises, need }) {
 // 1F timeline. rows: [{label, cells: (frame) => class | null}]; frames with no known state are left blank.
 function timeline(n, rows, legend, caption) {
   const N = Math.min(Math.max(n, 1), 60);
-  return el('div', { class: 'timeline' },
+  const wrap = el('div', { class: 'timeline' },
     el('table', { 'aria-label': caption },
       el('thead', {}, el('tr', {}, el('th', {}, 'F'), Array.from({ length: N }, (_, i) => el('td', {}, (i + 1) % 5 === 0 || i === 0 ? String(i + 1) : '')))),
       el('tbody', {}, rows.map((r) => el('tr', {}, el('th', { scope: 'row' }, r.label),
         Array.from({ length: N }, (_, i) => { const c = r.cells(i + 1); return el('td', { class: c || '', title: c ? `${r.label} ${i + 1}F目：${legend[c] || ''}` : `${i + 1}F目` }); }))))),
     el('div', { class: 'legend' }, Object.entries(legend).map(([c, t]) => el('span', {}, el('i', { class: c }), t))),
     n > 60 ? el('p', { class: 'note' }, '60F目までを表示しています。') : null);
+  // When the frames that matter are past the visible width (narrow screens), start the scroll there.
+  setTimeout(() => {
+    const cell = wrap.querySelector('tbody td.f-act');
+    if (!cell || !wrap.isConnected) return;
+    const right = cell.offsetLeft + cell.offsetWidth;
+    if (right > wrap.clientWidth) wrap.scrollLeft = Math.max(0, cell.offsetLeft - 120);
+  }, 0);
+  return wrap;
 }
 
 function fastest(charId, pred) {
