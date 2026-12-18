@@ -573,3 +573,7 @@ body.noscroll { overflow: hidden; }
 .cmpcards .kv > .w { grid-column: 1 / -1; }
 .cmpcards .kv dt { font-size: 11px; color: var(--muted); }
 .cmpcards .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  /* The top bar already names the page on phones. */
+  .pagehead h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}

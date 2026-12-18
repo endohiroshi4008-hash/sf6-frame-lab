@@ -7,6 +7,7 @@ import { kana } from './pop.js';
 import { NUMERIC } from './columns.js';
 
 const CMP_FIELDS = ['startup', 'active', 'act_dur', 'recovery', 'total', 'hit', 'guard', 'damage', 'cancel', 'attr', 'combo_scaling', 'dgh', 'dlg', 'dlp', 'sa', 'inv_type', 'inv_first', 'inv_last', 'cmd', 'notes'];
+const WIDE = new Set(['notes', 'cmd', 'cancel', 'inv_type']);
 const DEFAULT_FIELDS = ['startup', 'active', 'recovery', 'total', 'hit', 'guard', 'damage', 'cancel', 'attr', 'dgh', 'dlg', 'sa', 'inv_type', 'notes'];
 
 const single = (key, m) => {
@@ -80,7 +81,8 @@ export function renderCompare(main, urlSt, nav) {
 
   function drawSel() {
     clear(selBox);
-    for (const id of st.ids) {
+    // Phones show each move once, as a card below; here only the way to clear them all.
+    for (const id of isPhone() ? [] : st.ids) {
       const m = App.byId[id];
       selBox.append(el('span', { class: 'tag' + (id === st.base ? ' base' : '') },
         el('span', {}, `${charName(m.ch)} ${m.name}${id === st.base ? '（基準）' : ''}`),
@@ -175,7 +177,7 @@ export function renderCompare(main, urlSt, nav) {
           el('ul', { class: 'cmpcards', 'aria-label': '比較中の技' }, sorted.map((m) => el('li', { class: m === baseM ? 'base' : '' },
             el('div', { class: 'hd' }, el('span', { class: 'ch' }, charName(m.ch), m === baseM ? '（基準）' : ''),
               el('button', { type: 'button', class: 'mv', onclick: () => openDetail(m.id, nav) }, m.name)),
-            el('dl', { class: 'kv' }, fields.map((k) => el('div', { class: NUMERIC.has(k) ? 'n' : 'w' }, el('dt', {}, headLabel(k)), el('dd', {}, valueCell(k, m, statsOf[k], baseM))))),
+            el('dl', { class: 'kv' }, fields.map((k) => el('div', { class: WIDE.has(k) ? 'w' : 'n' }, el('dt', {}, headLabel(k)), el('dd', {}, valueCell(k, m, statsOf[k], baseM))))),
             el('div', { class: 'cmpbtns' }, baseBtn(m), removeBtn(m, '外す'))))));
       } else {
         const table = el('table', { class: 'grid cmplist' },
