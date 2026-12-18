@@ -413,7 +413,8 @@ table.kv small { color: var(--faint); font-weight: 400; display: block; }
 .mtable td.r, .mtable th.r { text-align: right; }
 .inl { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 14px; margin: 4px 0 0; padding: 0; }
 .inl li { list-style: none; }
-.timeline { overflow-x: auto; padding-bottom: 4px; }
+.timeline { min-width: 0; }
+.timeline .tlscroll { overflow-x: auto; padding-bottom: 4px; }
 .timeline table { border-collapse: collapse; font-size: 11px; }
 .timeline th { text-align: right; padding-right: 8px; font-weight: 600; color: var(--muted); white-space: nowrap; font-size: 12px; position: sticky; left: 0; background: var(--panel); }
 .timeline td { width: 18px; min-width: 18px; height: 22px; border: 1px solid var(--line2); text-align: center; padding: 0; color: var(--faint); }
