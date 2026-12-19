@@ -84,7 +84,7 @@ function renderBar(r) {
       ? `<button type="button" class="slot-main" data-act="side" data-side="${key}" aria-pressed="${active === key}">`
       : `<button type="button" class="slot-main" data-act="pick" data-slot="${key}">`;
     return `<div class="slot slot-${key}${active === key ? ' on' : ''}" style="--c:${id ? charColor(id) : 'var(--line)'}">
-      ${main}<span class="slot-k">${label}${active === key ? 'の技を表示中' : ''}</span><span class="slot-n">${id ? esc(charName(id)) : 'キャラを選ぶ'}</span></button>
+      ${main}<span class="slot-k">${label}${active === key ? '・表示中' : ''}</span><span class="slot-n">${id ? esc(charName(id)) : 'キャラを選ぶ'}</span></button>
       ${id ? `<button type="button" class="slot-edit" data-act="pick" data-slot="${key}" aria-label="${label}のキャラを変える">変更</button>` : ''}
     </div>`;
   };
@@ -281,7 +281,7 @@ function verdictHTML(m) {
         const res = D.punishers(st.index, other, n, { limit: 4 });
         if (res.list.length) {
           out.push(`<div class="say good"><p class="say-h">ガードしたら確反あり</p>
-            <p class="say-s">${esc(meName)}が${-n}F有利。発生${-n}F以内の技が間に合います（単発ダメージ順）。</p>${punishList(res, other, 'p')}</div>`);
+            <p class="say-s">${esc(meName)}が${-n}F有利。発生${-n}F以内の技が間に合います（単発ダメージ順。距離は考えていません）。</p>${punishList(res, other, 'p')}</div>`);
         } else {
           out.push(`<div class="say plain"><p class="say-h">ガードしたら${-n}F有利、確反なし</p><p class="say-s">${esc(meName)}の一番速い技は発生${res.fastest ? res.fastest.startup : '?'}Fなので間に合いません。</p></div>`);
         }
@@ -356,6 +356,19 @@ function cardHTML(m) {
   </article>`;
 }
 
+function punishGroups(list) {
+  const order = ['normal', 'unique', 'special', 'super'];
+  const label = { normal: '通常技', unique: '特殊技', special: '必殺技', super: 'SA' };
+  return order.map((sec) => {
+    const items = list.filter((x) => x.move._section === sec).sort((a, b) => b.guard - a.guard || a.move.row - b.move.row);
+    if (!items.length) return '';
+    const key = 'vs-p-' + sec;
+    const hide = sec === 'super' && !st.showAll[key];
+    const body = `<ul class="rows">${items.map((x) => `<li><a href="${moveHref(x.move)}"><span class="r-n">${esc(x.move.name)}</span><span class="r-v t-punish">${minus(x.guard)}</span><span class="r-x">${x.best ? `→ ${esc(x.best.move.name)}（発生${x.best.startup}F・${x.best.damage.toLocaleString()}）` : ''}</span></a></li>`).join('')}</ul>`;
+    return `<h3 class="rows-h">${label[sec]} <span>${items.length}</span></h3>${hide ? `<button type="button" class="more" data-act="showall" data-key="${key}">SAを見る（${items.length}）</button>` : body}`;
+  }).join('');
+}
+
 // ---------- matchup screen ----------
 
 function renderVs() {
@@ -379,12 +392,12 @@ function renderVs() {
     <h1 class="who" style="--c:${charColor(st.vs)}">${esc(vsName)}対策</h1>
     <p class="vs-sub">${usable(st.me) ? `${esc(meName)}で戦うときに覚えておく技だけ。タップで詳しい数字が出ます。` : '自分のキャラを選ぶと、確反がある技も出せます。'}</p>
     ${usable(st.me) ? `<section class="vs-blk">
-      <h2><span class="ico t-good">◎</span>ガードしたら確反がある技 <b>${mu.punishable.length}</b></h2>
-      <p class="vs-note">ガード硬直差が−${mu.myFast}以下（${esc(meName)}の一番速い技が発生${mu.myFast}F）。右は間に合う技でダメージが一番大きいもの。</p>
-      ${mu.punishable.length ? rows(mu.punishable, 'p', 'vs-p') : '<p class="none">ありません。</p>'}
+      <h2><span class="ico t-good">◎</span>確反がある技 <b>${mu.punishable.length}</b></h2>
+      <p class="vs-note">ガードしたら${esc(meName)}で反撃できる技（ガード硬直差−${mu.myFast}以下。${esc(meName)}の一番速い技が発生${mu.myFast}F）。反撃がぎりぎりの技を上に並べています。右下は間に合う技で単発ダメージが一番大きいもの。</p>
+      ${mu.punishable.length ? punishGroups(mu.punishable) : '<p class="none">ありません。</p>'}
     </section>` : `<section class="vs-blk"><button type="button" class="primary" data-act="pick" data-slot="me">自分のキャラを選ぶ</button></section>`}
     <section class="vs-blk">
-      <h2><span class="ico t-warn">！</span>ガードしても相手が有利な技 <b>${mu.safePlus.length}</b></h2>
+      <h2><span class="ico t-warn">！</span>ガードしても相手有利 <b>${mu.safePlus.length}</b></h2>
       <p class="vs-note">ガードした後も${esc(vsName)}が先に動けます。割り込もうとしないほうがいい技。</p>
       ${mu.safePlus.length ? rows(mu.safePlus, 's', 'vs-s') : '<p class="none">ありません。</p>'}
     </section>

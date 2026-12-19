@@ -279,6 +279,9 @@ svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width:
 .r-x { grid-area: x; color: var(--sub); font-size: 12px; }
 .r-x:empty { display: none; }
 .fine { color: var(--faint); font-size: 12px; }
+.rows-h { font-size: 12px; color: var(--sub); font-weight: 800; letter-spacing: .06em; margin: 14px 0 2px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.rows-h:first-of-type { border-top: 0; padding-top: 0; margin-top: 4px; }
+.rows-h span { color: var(--faint); margin-left: 4px; }
 
 /* ---------- pins ---------- */
 .pins-head { display: flex; align-items: center; justify-content: space-between; margin: 8px 0 12px; }
