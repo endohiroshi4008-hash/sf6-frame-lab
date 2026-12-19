@@ -4,11 +4,13 @@
 <body><div class="row" id="row"></div>
 <script>
 // 使い方: tools/viewport.html?w=360,390&h=780&path=../index.html%23/vs
+// path を | で区切ると、枠ごとに別の画面を開きます（足りない分は最後の path）。
 var q = new URLSearchParams(location.search);
 var ws = (q.get('w') || '360,390').split(',');
 var h = q.get('h') || '780';
-var path = q.get('path') || '../index.html';
-ws.forEach(function (w) {
+var paths = (q.get('path') || '../index.html').split('|');
+ws.forEach(function (w, i) {
+  var path = paths[Math.min(i, paths.length - 1)];
   var d = document.createElement('div');
   d.innerHTML = '<p>' + w + '×' + h + '</p>';
   var f = document.createElement('iframe');
