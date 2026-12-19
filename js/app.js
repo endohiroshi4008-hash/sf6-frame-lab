@@ -31,6 +31,7 @@ const $bar = document.getElementById('matchbar');
 const $sheet = document.getElementById('sheet');
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const minus = (t) => String(t).replace(/^-(?=\d)/, '−');
 const moveHref = (m) => '#/move/' + encodeURIComponent(m.id);
 
 // ---------- characters ----------
@@ -72,13 +73,20 @@ function renderTabs(active) {
     <svg viewBox="0 0 24 24" aria-hidden="true">${t.icon}</svg><span>${t.label}${t.id === 'pins' && st.pins.length ? `<b class="count">${st.pins.length}</b>` : ''}</span></a>`).join('');
 }
 
-function renderBar() {
+function renderBar(r) {
   if (!st.vs && !st.me) { $bar.innerHTML = ''; $bar.hidden = true; return; }
   $bar.hidden = false;
+  const onMoves = r.name === 'moves';
+  const active = onMoves ? (r.move ? (perspective(r.move).mine ? 'me' : (r.move.ch === st.vs ? 'vs' : '')) : (st.side === 'me' && usable(st.me) ? 'me' : usable(st.vs) ? 'vs' : 'me')) : '';
   const slot = (key, label) => {
     const id = st[key];
-    return `<button type="button" class="slot slot-${key}" data-act="pick" data-slot="${key}" style="--c:${id ? charColor(id) : 'var(--line)'}">
-      <span class="slot-k">${label}</span><span class="slot-n">${id ? esc(charName(id)) : '選ぶ'}</span></button>`;
+    const main = onMoves && id
+      ? `<button type="button" class="slot-main" data-act="side" data-side="${key}" aria-pressed="${active === key}">`
+      : `<button type="button" class="slot-main" data-act="pick" data-slot="${key}">`;
+    return `<div class="slot slot-${key}${active === key ? ' on' : ''}" style="--c:${id ? charColor(id) : 'var(--line)'}">
+      ${main}<span class="slot-k">${label}${active === key ? 'の技を表示中' : ''}</span><span class="slot-n">${id ? esc(charName(id)) : 'キャラを選ぶ'}</span></button>
+      ${id ? `<button type="button" class="slot-edit" data-act="pick" data-slot="${key}" aria-label="${label}のキャラを変える">変更</button>` : ''}
+    </div>`;
   };
   $bar.innerHTML = `<div class="bar-in">${slot('me', '自分')}<button type="button" class="swap" data-act="swap" aria-label="自分と相手を入れ替える" title="入れ替える">⇄</button>${slot('vs', '相手')}</div>`;
 }
@@ -149,15 +157,10 @@ function renderMoves(r) {
   if (!ch && !r.move) { $view.innerHTML = onboarding(); return; }
   if (!r.move && st.vs && !st.me && !st.skipMe && !load('sf6v3.skippedMe', false)) { $view.innerHTML = onboarding(); return; }
 
-  const both = usable(st.me) && usable(st.vs);
   const stranger = r.move && r.move.ch !== st.me && r.move.ch !== st.vs;
-  const sideBtn = (key, label) => `<button type="button" role="tab" aria-selected="${ch === st[key]}" class="seg${ch === st[key] ? ' on' : ''}" data-act="side" data-side="${key}">${label}<b>${esc(charName(st[key]))}</b></button>`;
   const sideSwitch = stranger
     ? `<div class="stranger"><b style="--c:${charColor(ch)}">${esc(charName(ch))}</b>の技を表示中 <button type="button" class="link" data-act="setchar" data-slot="vs" data-id="${ch}">相手に設定</button></div>`
-    : both && st.me !== st.vs
-      ? `<div class="segs" role="tablist" aria-label="どちらの技を見るか">${sideBtn('vs', '相手')}${sideBtn('me', '自分')}</div>`
-      : `<h1 class="who" style="--c:${charColor(ch)}">${esc(charName(ch))}の技</h1>`;
-
+    : '';
   $view.innerHTML = `<div class="moves">
     <section class="picker">
       ${sideSwitch}
@@ -216,7 +219,6 @@ function sectionsHTML(ch, current) {
     return `<a class="cell${on ? ' on' : ''}" href="${moveHref(m)}" data-group-of="${grp.moves.map((x) => esc(x.id)).join(' ')}" aria-label="${esc(grp.key)}"><span class="btn b-${label.slice(1)}">${label}</span>${dotFor(m)}${grp.moves.length > 1 ? `<small>+${grp.moves.length - 1}</small>` : ''}</a>`;
   };
   const gridHTML = `<div class="ngrid" role="group" aria-label="通常技">
-    <span></span>${D.BUTTONS.map((b) => `<span class="nh">${b}</span>`).join('')}
     ${D.STANCES.map((s) => `<span class="ns">${s}</span>${D.BUTTONS.map((b) => cell(grid[s][b], b)).join('')}`).join('')}
   </div>`;
   const chips = (section) => D.groupsIn(st.index, ch, section).map((grp) => {
@@ -252,14 +254,14 @@ function statHTML(m, key) {
   const unit = FRAME_FIELDS.has(key) && v.n != null ? '<small>F</small>' : (key === 'total' && v.text !== '—' ? '<small>F</small>' : '');
   const label = key === 'guard' ? 'ガード時' : key === 'hit' ? 'ヒット時' : f.label;
   const long = v.text.length > 6;
-  return `<div class="stat t-${v.tone || 'x'}${long ? ' long' : ''}"><span class="stat-k">${esc(label)}</span><span class="stat-v">${esc(v.text)}${unit}</span></div>`;
+  return `<div class="stat t-${v.tone || 'x'}${long ? ' long' : ''}"><span class="stat-k">${esc(label)}</span><span class="stat-v">${esc(minus(v.text))}${unit}</span></div>`;
 }
 
 function punishList(res, ownerCh, cls) {
   const key = cls + res.window;
   const showAll = st.showAll[key];
   const list = showAll ? D.punishers(st.index, ownerCh, -res.window, { limit: 0 }).list : res.list;
-  return `<ol class="plist">${list.map((p) => `<li><a href="${moveHref(p.move)}"><span class="p-name">${esc(p.move.name)}</span>${p.meter ? `<span class="meter m-${p.meter}">${p.meter}</span>` : ''}<span class="p-num"><b>${p.startup}</b>F</span><span class="p-dmg">${p.damage.toLocaleString()}</span></a></li>`).join('')}</ol>
+  return `<ol class="plist">${list.map((p) => `<li><a href="${moveHref(p.move)}"><span class="p-name">${esc(p.move.name)}</span>${p.meter ? `<span class="meter m-${p.meter}">${p.meter}</span>` : p.move._section === 'throw' ? '<span class="meter">投げ</span>' : ''}<span class="p-num"><b>${p.startup}</b>F</span><span class="p-dmg">${p.damage.toLocaleString()}</span></a></li>`).join('')}</ol>
     ${res.all > res.list.length && !showAll ? `<button type="button" class="more" data-act="showall" data-key="${key}">間に合う技をすべて見る（${res.all}）</button>` : ''}`;
 }
 
@@ -368,7 +370,7 @@ function renderVs() {
     const shown = all ? list : list.slice(0, n);
     return `<ul class="rows">${shown.map((x) => {
       const right = kind === 'p'
-        ? `<span class="r-v t-punish">${x.guard}</span><span class="r-x">${x.best ? `→ ${esc(x.best.move.name)}` : ''}</span>`
+        ? `<span class="r-v t-punish">${minus(x.guard)}</span><span class="r-x">${x.best ? `→ ${esc(x.best.move.name)}` : ''}</span>`
         : kind === 's' ? `<span class="r-v t-plus">+${x.guard}</span><span class="r-x"></span>` : `<span class="r-v">${x.startup}F</span><span class="r-x"></span>`;
       return `<li><a href="${moveHref(x.move)}"><span class="r-n">${esc(x.move.name)}</span>${right}</a></li>`;
     }).join('')}</ul>${list.length > n && !all ? `<button type="button" class="more" data-act="showall" data-key="${key}">残り${list.length - n}件を見る</button>` : ''}`;
@@ -407,7 +409,7 @@ function renderPins() {
     <div class="pins-head"><h1>ピン <b>${moves.length}</b></h1><button type="button" class="ghost" data-act="clearpins">すべて外す</button></div>
     <ul class="minis">${moves.map((m) => `<li class="mini" style="--c:${charColor(m.ch)}">
       <a href="${moveHref(m)}"><span class="mini-ch">${esc(charName(m.ch))}</span><span class="mini-n">${esc(m.name)}</span>
-      <span class="mini-stats">${st.fields.map((k) => { const v = D.fieldValue(m, k); const f = D.FIELDS.find((x) => x.key === k); return `<span class="ms t-${v.tone || 'x'}"><small>${esc(k === 'guard' ? 'ガード' : k === 'hit' ? 'ヒット' : f.label)}</small>${esc(v.text)}</span>`; }).join('')}</span></a>
+      <span class="mini-stats">${st.fields.map((k) => { const v = D.fieldValue(m, k); const f = D.FIELDS.find((x) => x.key === k); return `<span class="ms t-${v.tone || 'x'}"><small>${esc(k === 'guard' ? 'ガード' : k === 'hit' ? 'ヒット' : f.label)}</small>${esc(minus(v.text))}</span>`; }).join('')}</span></a>
       <button type="button" class="x" data-act="unpin" data-id="${esc(m.id)}" aria-label="${esc(m.name)}のピンを外す">×</button></li>`).join('')}</ul>
   </div>`;
 }
@@ -448,7 +450,7 @@ function renderSettings() {
 function render() {
   const r = route();
   renderTabs(r.name);
-  renderBar();
+  renderBar(r);
   document.body.dataset.route = r.name;
   if (r.name !== 'moves') document.body.classList.remove('lock');
   if (r.name === 'moves') renderMoves(r);
@@ -487,7 +489,13 @@ document.addEventListener('click', (e) => {
     rerenderKeepScroll();
     return;
   }
-  if (act === 'side') { st.side = el.dataset.side; save(KEY.side, st.side); st.query = ''; if (route().move) location.hash = '#/'; else render(); return; }
+  if (act === 'side') {
+    const side = el.dataset.side;
+    if (el.getAttribute('aria-pressed') === 'true' && !route().move) { openPicker(side); return; }
+    st.side = side; save(KEY.side, st.side); st.query = '';
+    if (route().move) location.hash = '#/'; else render();
+    return;
+  }
   if (act === 'close') {
     if (history.length > 1 && sessionStorage.getItem('sf6v3.inapp')) history.back(); else location.hash = '#/';
     return;
