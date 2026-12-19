@@ -442,7 +442,7 @@ function renderSettings() {
     </section>
     <section class="set-blk">
       <h2>画面の色</h2>
-      <div class="segs small">${[['auto', '端末に合わせる'], ['dark', 'ダーク'], ['light', 'ライト']].map(([k, l]) => `<button type="button" class="seg${theme === k ? ' on' : ''}" data-act="theme" data-theme="${k}">${l}</button>`).join('')}</div>
+      <div class="segs small">${[['auto', '自動'], ['dark', 'ダーク'], ['light', 'ライト']].map(([k, l]) => `<button type="button" class="seg${theme === k ? ' on' : ''}" data-act="theme" data-theme="${k}">${l}</button>`).join('')}</div>
     </section>
     <section class="set-blk about">
       <h2>データについて</h2>
