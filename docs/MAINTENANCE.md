@@ -36,3 +36,14 @@
 | `tests/data.test.js` | 技のまとめ方、ボタン配置、検索の書き方、確反・目押し・相手対策の計算、表示に undefined/null/NaN が出ないこと |
 | `tests/test_build_data.py` | 変換関数の単体テスト（硬直、補正値、無敵抽出、コマンド） |
 | `tools/verify_data.py` | 生成データ全体を公式表記と照合 |
+
+## 更新を公開するとき（キャッシュ対策）
+
+GitHub Pages はファイルを約10分ブラウザに残させます。新しい `index.html` と古い `js/app.js` が混ざると、
+画面が「データを読み込んでいます…」のまま止まります。そのため、読み込むファイルにはすべて `?v=…` を付けています。
+画面・データを変えて公開するときは、次の5か所の `v=` を同じ新しい値に変えてください。
+
+- `index.html` の `css/app.css?v=` `js/data.js?v=` `data/sf6.json?v=` `js/app.js?v=`
+- `js/app.js` の `import … from './data.js?v=…'` と `fetch('data/sf6.json?v=…')`
+
+20秒たっても読み込めないときは、画面に「読み込み直す」ボタンを出します（`index.html` の小さなスクリプト）。

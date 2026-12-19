@@ -6,9 +6,10 @@
 <meta name="description" content="ストリートファイター6の公式フレームデータを、見たい技だけすぐ見られるようにしたツール。確反・相手対策つき。">
 <meta name="color-scheme" content="dark light">
 <title>SF6 Frame Lab</title>
-<link rel="stylesheet" href="css/app.css">
-<link rel="modulepreload" href="js/data.js">
-<link rel="preload" href="data/sf6.json" as="fetch" crossorigin>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect width=%2232%22 height=%2232%22 rx=%227%22 fill=%22%23ffcf33%22/%3E%3Ctext x=%2216%22 y=%2222%22 font-size=%2214%22 font-weight=%22900%22 text-anchor=%22middle%22 font-family=%22sans-serif%22%3E6%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/app.css?v=20261219b">
+<link rel="modulepreload" href="js/data.js?v=20261219b">
+<link rel="preload" href="data/sf6.json?v=20261219b" as="fetch" crossorigin>
 <script>
   (function () {
     var t = null;
@@ -27,6 +28,17 @@
   <main id="view" class="view"><p class="loading">データを読み込んでいます…</p></main>
 </div>
 <div class="sheet" id="sheet" hidden></div>
-<script type="module" src="js/app.js"></script>
+<noscript><p style="padding:16px">このページを使うには JavaScript を有効にしてください。</p></noscript>
+<script>
+  // 読み込みが止まったときに、再読み込みの案内を出す（古いファイルが残っていた場合など）。
+  window.SF6_BOOT = setTimeout(function () {
+    var v = document.getElementById('view');
+    if (!v || !v.querySelector('.loading')) return;
+    v.innerHTML = '<div style="padding:24px 0;line-height:1.7"><p style="font-weight:800;font-size:18px;margin:0 0 6px">読み込みに時間がかかっています</p>'
+      + '<p style="margin:0 0 14px">通信が遅いか、前の版のファイルがブラウザに残っている可能性があります。</p>'
+      + '<button type="button" onclick="location.reload()" style="font:inherit;font-weight:800;padding:10px 20px;border-radius:999px;border:0;background:#ffcf33;color:#1a1400">読み込み直す</button></div>';
+  }, 20000);
+</script>
+<script type="module" src="js/app.js?v=20261219b"></script>
 </body>
 </html>

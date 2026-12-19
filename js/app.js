@@ -1,5 +1,5 @@
 // SF6 Frame Lab: screens. One question per screen, numbers only for the move the player picked.
-import * as D from './data.js';
+import * as D from './data.js?v=20261219b';
 
 const KEY = {
   me: 'sf6v3.me', vs: 'sf6v3.vs', side: 'sf6v3.side', pins: 'sf6v3.pins', fields: 'sf6v3.fields', theme: 'sf6v3.theme',
@@ -565,9 +565,10 @@ matchMedia('(max-width: 899px)').addEventListener('change', () => render());
 
 async function start() {
   try {
-    const res = await fetch('data/sf6.json');
+    const res = await fetch('data/sf6.json?v=20261219b');
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
+    clearTimeout(window.SF6_BOOT);
     st.index = D.buildIndex(data);
     for (const k of ['me', 'vs']) if (st[k] && !usable(st[k])) st[k] = null;
     st.pins = st.pins.filter((id) => st.index.byId.has(id));
