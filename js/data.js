@@ -12,7 +12,7 @@ export function groupOf(m) {
   let n = m.name.replace(/\s+/g, ' ').trim();
   const tags = [];
   let mm;
-  while ((mm = n.match(/^\[([^\]]+)\]\s*/))) { tags.push(mm[1]); n = n.slice(mm[0].length); }
+  while ((mm = n.match(/^(?:\[([^\]]+)\]|【([^】]+)】)\s*/))) { tags.push(mm[1] || mm[2]); n = n.slice(mm[0].length); }
   const normal = m.cat === '通常技' ? n.match(NORMAL_RE) : null;
   if (normal) {
     let rest = n.slice(normal[0].length).trim();
@@ -28,6 +28,7 @@ export function groupOf(m) {
 }
 
 export function variantLabel(g) {
+  if (g && g._label) return g._label;
   return g.tags.length ? g.tags.join(' ') : '通常';
 }
 
@@ -71,6 +72,15 @@ export function buildIndex(data) {
   for (const e of byChar.values()) {
     for (const grp of e.groups.values()) {
       grp.moves.sort((a, b) => variantRank(a._g) - variantRank(b._g) || a.row - b.row);
+      // Versions that would read the same get the condition or command that tells them apart.
+      const labels = grp.moves.map((m) => variantLabel(m._g));
+      grp.moves.forEach((m, i) => {
+        if (labels.filter((l) => l === labels[i]).length < 2) return;
+        const cmd = commandText(m);
+        const cond = (cmd.match(/^（([^）]+)）/) || [])[1];
+        const extra = cond ? cond.replace(/に$/, '') : cmd;
+        m._g._label = labels[i] === '通常' ? extra : `${labels[i]}・${extra}`;
+      });
     }
   }
   return { data, chars, byId, byChar };

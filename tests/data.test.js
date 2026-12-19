@@ -103,3 +103,14 @@ test('guard and hit values keep their sign and knockdown is shown as ダウン',
   const k = find('ryu', '立ち強K（後ろ回し蹴り）');
   assert.equal(D.fieldValue(k, 'guard').text, '+3');
 });
+
+test('【】 prefixes become variants and same-looking versions get told apart', () => {
+  const ken = D.groupForMove(ix, find('ken', '強 昇龍拳'));
+  assert.ok(ken.moves.some((m) => D.variantLabel(m._g) === '奮迅脚'));
+  for (const e of ix.byChar.values()) {
+    for (const g of e.groups.values()) {
+      const labels = g.moves.map((m) => D.variantLabel(m._g));
+      assert.equal(new Set(labels).size, labels.length, `${e.char.id} ${g.key}: ${labels.join('/')}`);
+    }
+  }
+});
