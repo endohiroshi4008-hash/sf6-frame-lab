@@ -1,12 +1,4 @@
-test_kinds (test_build_data.NumTests.test_kinds) ... ok
-test_zero_is_not_blank (test_build_data.NumTests.test_zero_is_not_blank) ... ok
-test_attributes (test_build_data.OtherTests.test_attributes) ... ok
-test_cancel (test_build_data.OtherTests.test_cancel) ... ok
-test_command_tokens (test_build_data.OtherTests.test_command_tokens) ... ok
-test_invincibility (test_build_data.OtherTests.test_invincibility) ... ok
-test_scaling (test_build_data.OtherTests.test_scaling) ... ok
-test_forms (test_build_data.RecoveryTests.test_forms) ... ok
-
+........
 ----------------------------------------------------------------------
 Ran 8 tests in 0.002s
 
